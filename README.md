@@ -11,13 +11,27 @@ The UC Remote Integration is used to expose openHAB items to the UC remotes and 
 
 The service supports the openHAB mDNS broadcast function. But enabling it will result in showing multiple integrations on remote, but none is working. (it looks like this is a openHAB issue)
 
-# Configuration
+# Install and Configuration
 
+## OpenHAB:
+
+1. Download the binding and the system integration
+2. Install both files (1) binding (for controlling remote settings and starting activities) and (2) system integration (for controlling openHAB items with the UC remote) in the openHAB addon folder.
+3. Install UC remote(s) with the binding (discover and add them), if you want to control UC dock(s) with openHAB add them too (not necessary)
+4. Enter PIN for each remote to get a API key for that remote
+5. Open openHAB UC remote integration configurator in browser ```<openhab IP:port>/uc/settings/```
+6. Click on 'Install integration' for each remote to install the integration on that remote.
+![Install](doc/install.png)
+
+
+### Configuring in openHAB 
 Before UC remotes can control OH items, UC entities need to be configured. The UC Remote integration offers a web interface for this: ```<openhab IP:port>/uc/settings/```
+1. Open in browser ```<openhab IP:port>/uc/settings/```
+2. Configure items as entities to make them available for UC remotes
 
 The UC Remote integration depends on metadata stored with openHAB items to generate Entities for the UC remote. The web interface will store the correct metadata. You change metadata also manually. When doing so it is possible to misconfiguring the items. Deleting the metadata and starting over again will solve this.
 
-## Items and Entities
+### Items and Entities
 
 An item is used within openHAB (for controlling things: switch light on or off). Entities are used on the UC remote.
 
@@ -26,7 +40,7 @@ An item is used within openHAB (for controlling things: switch light on or off).
 Configuring an item as a simple entity will configure an entity (like a switch). With the UC you can control the specific item (for a switch ON/OFF). This is a simple/easy way to make items available on the UC remote. But advanced configuration options are not possible.
 ![Simple entity](doc/simple_entity.png)
 
-#### Advanced Entity
+### Advanced Entity
 
 An openHAB Groupitem can be configures as an advanced entity. Member items of that groupitem can be configured as features of the entity (understanding entity / features see UC documentation: https://github.com/unfoldedcircle/core-api/tree/main/doc/entities).
 
@@ -39,7 +53,7 @@ Other example, configure a openHAB groupitem as a Mediaplayer entity and assign 
 With an advanced entity you customize UC Entities to your needs.
 
 
-## UC Remotes
+## Configuring UC Remotes
  
 > **Tip:** to see entities, you first have to configure them in openHAB UC remote integration configurator!
 
