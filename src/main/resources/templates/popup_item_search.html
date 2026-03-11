@@ -1,0 +1,35 @@
+<input type="text" id=popupitemidselected name=popupitemidselected class="hidden" value="">
+<div class="popupheader">
+    <div class="popuptitle">Select item</div>
+    <div class="popupbutton" onclick="document.getElementById('popup').classList.add('hidden');">
+        <i class="f7-icons">arrowshape_turn_up_left</i>
+    </div>
+    <div class="popupbutton" onclick="buttonPopupSelected()"><i class="f7-icons">checkmark</i></div>
+</div>
+<div id=buttons class="popupbuttons">
+    <div id=buttonpopupviewtree class="button button-toggle ~{buttonviewtree}" onclick="popupViewTree()"><i
+            class="f7-icons size-32">list_bullet_indent</i>Model view
+    </div>
+    <div id=buttonpopupviewlist class="button button-toggle ~{buttonviewlist}" onclick="popupViewList()"><i
+            class="f7-icons size-32">list_bullet</i>List view
+    </div>
+</div>
+<div class="popupfeature popuprow">
+    <div class="popuplabel">Link to feature</div>
+    <div id=features class="popupvalue">~{control_dropdown_features_for_item}</div>
+</div>
+<div class="popupitems">
+    <div id=popuptreeview class="popupview scrollview ~{popuptreeview}">
+        <div id=popupitemtree>~{section_items_tree}</div>
+    </div>
+    <div id="popuplistview" class="popupview ~{popuplistview}">
+        <div class="popuprow">
+            <div class="metadatalabel">Search item</div>
+            <div class="metadatavalue text"><input type="text" id=popupsearchtext value="~{text}"
+                    onchange="textFilterChanged(this)" onkeyup="textFilterChanged(this)"></div>
+        </div>
+        <div id=popupitemlist class="scrollview">
+            ~{section_items_list}
+        </div>
+    </div>
+</div>

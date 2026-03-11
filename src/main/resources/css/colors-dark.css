@@ -1,0 +1,66 @@
+
+:root {
+    --color-lightorange: rgb(234, 197, 185);
+    --color-orange: rgb(230, 74, 25);
+    --color-darkorange: rgb(135, 44, 16);
+    --color-lightyellow: rgb(255, 255, 200);
+    --color-yellow: rgb(255, 255, 0);
+    --color-ultralightgrey: rgb(245, 245, 245);
+    --color-extralightgrey: rgb(225, 225, 225);
+    --color-lightgrey:#f2f2f2;
+    --color-grey: #aaaaaa;
+    --color-darkgrey: rgb(100, 100, 100);
+    --color-extradarkgrey: rgb(50, 50, 50);
+    --color-white: white;
+    --color-black:black;
+
+    --color-blue:#0c82df; /* #0c82df;*/
+    --color-lightblue:#96c0e0; /* #0c82df;*/
+    --color-blue2:#2196f3;
+    --color-darkblue:#074270; /* #0c82df;*/
+    --color-red:#ff3b30; /*#ff3b30;*/
+    --color-black2: #111;
+    --color-gray1:#232323;
+    --color-gray2:#1c1c1d;
+    --color-gray3:#333;
+    --color-gray4:#aaa;
+
+    --color-background: var(--color-black2);
+    --color-header: var(--color-gray1);
+    --color-header-section: var(--color-gray3);
+    --color-footer: var(--color-gray1);
+    --color-list-odd: var(--color-gray3);
+    --color-list-even: var(--color-gray1);
+    --color-hover: var(--color-blue); 
+    --color-selected: var(--color-blue);
+    --color-border: var(--color-blue);
+    --color-button: var(--color-blue);
+    --color-button-background: var(--color-gray2);
+    --color-button-select-background: var(--color-gray3);
+    --color-toggle-on: var(--color-blue);
+    --color-toggle-off: var(--color-darkblue);/*var(--color-lightblue);*/
+    --color-metadata: var(--color-gray1);
+    --color-metadata-title-background: var(--color-blue);
+    --color-background-tree: var(--color-gray1);
+    --color-text-default: var(--color-white);
+    --color-text-background: var(--color-gray3);
+    --color-text-title: var(--color-blue);
+    --color-text-dark: var(--color-white); 
+    --color-text-light: var(--color-lightgrey);
+    --color-text-medium: var(--color-gray4);
+    --color-text-hover: var(--color-white);
+    --color-text-selected: var(--color-white);
+    --color-background-hover: var(--color-gray1);
+    --color-box-shadow: rgba(255, 255, 255, 0.2);
+
+    --f7-toggle-border-color:var(--color-darkorange);
+    --f7-toggle-active-color: var(--color-blue);
+    --f7-toggle-inactive-color: var(--color-grey);
+    --f7-toggle-handle-color:var(--color-white);
+    --f7-toggle-width: 40px;
+    --f7-toggle-height: 20px;
+    --f7-icons-color:var(--color-gray4);
+
+
+    /* dark mode:--f7-toggle-inactive-color: #555*/
+}

@@ -1,0 +1,19 @@
+<div class="section options ~{entitytypecoverVisible}">
+    <div class="metadatatitle">Options</div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Treshold<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Treshold for defining status open and close (default 0)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=treshold name=treshold value="~{treshold}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Invert<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Inverts open and close values">info_circle_fill</i></div></div>
+        <div class="metadatavalue toggle" onclick="this.children.invert.checked = !this.children.invert.checked;toggleClick(this)"><input type="checkbox" id=invert name=invert value="true" ~{invert}><span class="toggle-icon"></span></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Open Value<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Custom value when open (default 100)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=open_value name=open_value value="~{open_value}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Close Value<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Custom value when closed (default 0)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=close_value name=close_value value="~{close_value}"></div>
+    </div>
+</div>

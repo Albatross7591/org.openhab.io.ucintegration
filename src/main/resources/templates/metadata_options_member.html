@@ -1,0 +1,58 @@
+<div class="section options ~{entitytypebuttonVisible}~{entitytypecoverVisible}~{entitytypemediaplayerVisible}~{entitytyperemoteVisible}~{entitytypeselectVisible}">
+    <div class="metadatatitle">Options</div>
+    <div class="metadataconfigitem conditional ~{itemtypenumbervisible}~{entitytypelightVisible}">
+        <div class="metadatalabel">Color Temperature Steps<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Number of color temperature steps of the light source">info_circle_fill</i></div></div>
+        <div class="metadatalabel">Color Temperature Steps</div>
+        <div class="metadatavalue text"><input type="text" id=color_temperature_steps name=color_temperature_steps
+                value="~{color_temperature_steps}">
+        </div>
+    </div>
+    <div class="metadataconfigitem conditional ~{itemtypestringvisible}~{entitytypebuttonVisible}">
+        <div class="metadatalabel">Command<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Command to send when button is pressed">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=command name=command value="~{command}"></div>
+    </div>
+    <div class="metadataconfigitem conditional ~{itemtypenumbervisible}~{entitytypecoverVisible}">
+        <div class="metadatalabel">Treshold<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Treshold for defining status open and close">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=treshold name=treshold value="~{treshold}"></div>
+    </div>
+    <div class="metadataconfigitem conditional ~{itemtyperollershuttervisible}~{itemtypedimmervisible}~{itemtypeswitchvisible}~{itemtypenumbervisible}~{entitytypecoverVisible}">
+        <div class="metadatalabel">Invert<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Inverts open and close values">info_circle_fill</i></div></div>
+        <div class="metadatavalue toggle"
+            onclick="this.children.invert.checked = !this.children.invert.checked;toggleClick(this)"><input
+                type="checkbox" id=invert name=invert value="true" ~{invert}><span class="toggle-icon"></span></div>
+    </div>
+    <div class="metadataconfigitem conditional ~{itemtypenumbervisible}~{entitytypecoverVisible}">
+        <div class="metadatalabel">Open Value<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Custom value when open (default 100)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=open_value name=open_value value="~{open_value}"></div>
+    </div>
+    <div class="metadataconfigitem conditional ~{itemtypenumbervisible}~{entitytypecoverVisible}">
+        <div class="metadatalabel">Close Value<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Custom value when closed (default 0)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=close_value name=close_value value="~{close_value}"></div>
+    </div>
+
+    <div class="metadataconfigitem conditional ~{optionsCommandsVisible}~{entitytypemediaplayerVisible}~{entitytyperemoteVisible}">
+        <div class="metadatalabel">Commands<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="List of custom commands (seperated by comma)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=commands name=commands value="~{commands}"></div>
+    </div>
+    <div
+        class="metadataconfigitem conditional ~{optionsCommandPrefixVisible}~{entitytypemediaplayerVisible}~{entitytyperemoteVisible}">
+        <div class="metadatalabel">Command Prefix<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Prefix (e.g. INPUT, APP, MODE, MENU, DIGIT) for custom commands">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=command_prefix name=command_prefix
+                value="~{command_prefix}"></div>
+    </div>
+
+    <div class="metadataconfigitem conditional ~{itemtypestringvisible}HIDE~{entitytyperemoteVisible} ">
+        <div class="metadatalabel">Hold Press (not implemented)</div>
+        <div class="metadatavalue text"><input type="text" id=hold_press name=hold_press value="~{hold_press}"></div>
+    </div>
+    <div class="metadataconfigitem conditional ~{itemtypestringvisible}HIDE~{entitytyperemoteVisible} ">
+        <div class="metadatalabel">Hold Release (not implemented)</div>
+        <div class="metadatavalue text"><input type="text" id=hold_release name=hold_release value="~{hold_release}">
+        </div>
+    </div>
+
+    <div class="metadataconfigitem conditional ~{itemtypestringvisible}~{entitytypeselectVisible} ">
+        <div class="metadatalabel">Option list<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="List with options (seperated by comma)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=options name=options value="~{options}"></div>
+    </div>
+</div>

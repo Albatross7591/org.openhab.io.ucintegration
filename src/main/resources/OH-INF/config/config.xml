@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config-description:config-descriptions
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:config-description="https://openhab.org/schemas/config-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/config-description/v1.0.0
+		https://openhab.org/schemas/config-description-1.0.0.xsd">
+	<config-description uri="io:ucintegration">
+		<parameter name="namespace" type="text" required="false">
+			<label>Metadata namespace</label>
+			<description>This name is used as namespace for the Custom Metadata. Metadata is used for configuration of entites
+				for the UC Remote(s). It is not advised to change this.</description>
+			<default>UcIntegration</default>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="examplesVisible" type="boolean" required="false">
+			<label>Show examples</label>
+			<description>Show examples with Metadata data how to configure openHAB items for UC Remote.
+			</description>
+			<default>false</default>
+		</parameter>
+		<parameter name="darkMode" type="boolean" required="false">
+			<label>Use darkmode</label>
+			<description>Settings manager website uses darkmode.
+			</description>
+			<default>false</default>
+		</parameter>
+		<parameter name="mDnsEnabled" type="boolean" required="false">
+			<label>Enable mDNS publishing</label>
+			<description>Use openHAB mDNS publisher to publish openHAB integration (when disabled, installation on a remote of
+				the
+				integration can done manually via the settings manager).
+			</description>
+			<default>false</default>
+		</parameter>
+	</config-description>
+</config-description:config-descriptions>

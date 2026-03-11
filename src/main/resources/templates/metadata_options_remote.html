@@ -1,0 +1,22 @@
+<div class="section options shown">
+    <div class="metadatatitle">Options</div>
+    <div class="metadataconfigitem conditional ~{optionsCommandsVisible}shown">
+        <div class="metadatalabel">Commands<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="List of custom commands (seperated by comma)">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=commands name=commands value="~{commands}"></div>
+    </div>
+    <div class="metadataconfigitem conditional ~{optionsCommandPrefixVisible}shown">
+        <div class="metadatalabel">Command Prefix<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Prefix (e.g. INPUT, APP, MODE, MENU, DIGIT) for custom commands">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=command_prefix name=command_prefix
+                value="~{command_prefix}"></div>
+    </div>
+
+    <div class="metadataconfigitem conditional">
+        <div class="metadatalabel">Hold Press (not implemented)</div>
+        <div class="metadatavalue text"><input type="text" id=hold_press name=hold_press value="~{hold_press}"></div>
+    </div>
+    <div class="metadataconfigitem conditional">
+        <div class="metadatalabel">Hold Release (not implemented)</div>
+        <div class="metadatavalue text"><input type="text" id=hold_release name=hold_release value="~{hold_release}">
+        </div>
+    </div>
+</div>

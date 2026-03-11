@@ -1,0 +1,22 @@
+<div class="section options ~{entitytypeclimateVisible}">
+    <div class="metadatatitle">Options</div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Temperature Unit</div>
+        <div class="metadatavalue option"><input type="radio" id=celsius name=temperature_unit value="CELSIUS"
+                ~{temperature_unit_celsius}>Celsius</div>
+        <div class="metadatavalue option"><input type="radio" id=fahrenheit name=temperature_unit value="FAHRENHEIT"
+                ~{temperature_unit_fahrenheit}>Fahrenheit</div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Temperature Steps<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Step value for the UI for setting the target temperature">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=target_temperature_step name=target_temperature_step value="~{target_temperature_step}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Minimal Temperature<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Minimum temperature to show in the UI for the target temperature range">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=min_temperature name=min_temperature value="~{min_temperature}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Maximum Temperature<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Maximum temperature to show in the UI for the target temperature range">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=max_temperature name=max_temperature value="~{max_temperature}"></div>
+    </div>
+</div>

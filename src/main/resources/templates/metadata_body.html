@@ -1,0 +1,74 @@
+<div class="metadata">
+    <form method="post" id=savemetadata name=savemetadata action="" onsubmit="formSubmitted(event);return false">
+        <input type="hidden" id=actionsave name=action value="save_metadata">
+        <input type="hidden" id=activeview name=activeview value="">
+        <div class="metadataitemdata section" id=metadataitemcontainer>
+            <div class="metadatatitle">
+                <input type="text" id=metadataitemid name=metadataitemid class="hidden" value="~{metadataitemid}">
+                <input type="text" id=metadataconfigtype name=metadataconfigtype class="hidden" value="~{metadataconfigtype}">
+                <div class="" id=metadataitemname>~{metadataitemname}</div>
+            </div>
+            <div class="metadataitemdetails" id=metadataitemdetails>~{metadataitemdetails}</div>
+        </div>
+        <div class="entity section" id=metadataentitycontainer>
+            <div class="metadatatitle">~{metadatatitle}</div>
+            <div class="entitystate ~{entitystateVisible}" id=entitystate>~{entitystate}</div>
+            <div class="metadataconfigitem ~{configTypeVisible}">
+                <div class="metadatalabel">Configure as</div>
+                <div class="metadatavalues">
+                    <div class="metadatavalue ~{configoptionentityVisible} option">
+                        <div><input type="radio" id=configtypeentity name=configtype value="entity" onclick="radioOptionClickedConfigType('entity')" ~{configtypeentity}></div>
+                        <div>~{configtypeentitytext}</div>
+                    </div>
+                    <div class="metadatavalue ~{configoptiongroupVisible} option">
+                        <div><input type="radio" id=configtypegroup name=configtype value="group" onclick="radioOptionClickedConfigType('group')" ~{configtypegroup}></div>
+                        <div>~{configtypegrouptext}</div>
+                    </div>
+                    <div class="metadatavalue ~{configoptionmemberVisible} option">
+                        <div><input type="radio" id=configtypemember name=configtype value="member" onclick="radioOptionClickedConfigType('member')" ~{configtypemember}></div>
+                        <div>~{configtypemembertext}</div>
+                    </div>
+                    <div class="metadatavalue hidden ~{configoptionexcludeVisible} option">
+                        <div><input type="radio" id=configtypeexclude name=configtype value="exclude" onclick="radioOptionClickedConfigType('exclude')" ~{configtypeexclude}></div>
+                        <div>~{configtypeexcludetext}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="metadataconfigitem ~{memberVisible} ~{excludeVisible}">
+                <div class="metadatalabel" id=entitytypelabel>~{suggested} Entitytype</div>
+                <div>~{control_dropdown_entity_type_for_item}</div>
+            </div>
+            <div class="metadataconfigitem ~{memberVisible} ~{newVisible} ~{excludeVisible}">
+                <div class="metadatalabel">Custom Name</div>
+                <div class="metadatavalue text"><input type="text" id=customname name=customname value="~{name}"></div>
+            </div>
+            <div class="metadataconfigitem ~{deviceclassVisible} ~{memberVisible} ~{newVisible} ~{excludeVisible}">
+                <div class="metadatalabel">Device Class</div>
+                <div class="metadatavalue">
+                    ~{control_dropdown_device_cover}~{control_dropdown_device_mediaplayer}~{control_dropdown_device_sensor}~{control_dropdown_device_switch}
+                </div>
+            </div>
+        </div>
+        <div class="entityconfig ~{entityConfigVisible} ~{newVisible} ~{excludeVisible}" id=metadataconfigcontainer>
+            ~{section_entity_config}</div>
+        <div class="entityfeatures" id=metadatafeaturescontainer>
+            <div class="features ~{featuresVisible} ~{newVisible} ~{excludeVisible} section" id=features>
+                <div class="metadatatitle">
+                    <div class="firstcolumn">Features<div class="~{groupVisible}">&nbsp;supported by ~{metadataitemname}
+                        </div>
+                    </div>
+                    <div class="~{memberVisible} ~{entityVisible}">Controlled by</div>
+                </div>
+                ~{section_entity_features}
+            </div>
+        </div>
+        <div class="command section ~{commandsVisible} ~{newVisible} ~{excludeVisible}">
+            <div class="metadatatitle">Commands</div>
+            ~{section_entity_commands_list}
+        </div>
+        <div class="command section ~{optionsVisible} ~{newVisible} ~{excludeVisible}">
+            <div class="metadatatitle">Select Options</div>
+            ~{section_entity_options_list}
+        </div>
+    </form>
+</div>

@@ -1,0 +1,56 @@
+
+:root {
+    --color-lightorange: rgb(234, 197, 185);
+    --color-orange: rgb(230, 74, 25);
+    --color-darkorange: rgb(135, 44, 16);
+    --color-lightyellow: rgb(255, 255, 200);
+    --color-yellow: rgb(255, 255, 0);
+    --color-ultralightgrey: rgb(245, 245, 245);
+    --color-extralightgrey: rgb(225, 225, 225);
+    --color-lightgrey:#f2f2f2;
+    --color-grey: #aaaaaa;
+    --color-darkgrey: rgb(100, 100, 100);
+    --color-extradarkgrey: rgb(50, 50, 50);
+    --color-white: white;
+    --color-black:black;
+ 
+
+    --color-background: var(--color-white);
+    --color-header: var(--color-orange);
+    --color-header-section: var(--color-lightorange);
+    --color-footer: var(--color-orange);
+    --color-list-odd: var(--color-white);
+    --color-list-even: var(--color-ultralightgrey);
+    --color-hover: var(--color-lightgrey);
+    --color-selected: var(--color-lightorange);
+    --color-border: var(--color-orange);
+    --color-button: var(--color-orange);
+    --color-button-background: var(--color-background);
+    --color-button-select-background: var(--color-background);
+    --color-toggle-on: var(--color-orange);
+    --color-toggle-off: var(--color-lightorange);
+    --color-metadata: var(--color-lightgrey);
+    --color-metadata-title-background: var(--color-header);
+    --color-background-tree: var(--color-white);
+    --color-text-default: var(--color-black);
+    --color-text-background: var(--color-background);
+    --color-text-title: var(--color-darkorange);
+    --color-text-dark: var(--color-black);
+    --color-text-light: var(--color-white);
+    --color-text-medium: var(--color-extradarkgrey);
+    --color-text-hover: var(--color-white);
+    --color-text-selected: var(--color-text-dark);
+    --color-background-hover: var(--color-grey);
+    --color-box-shadow: rgba(0, 0, 0, 0.2);
+
+    --f7-toggle-border-color:var(--color-darkorange);
+    --f7-toggle-active-color: var(--color-orange);
+    --f7-toggle-inactive-color: var(--color-grey);
+    --f7-toggle-handle-color:var(--color-white);
+    --f7-toggle-width: 40px;
+    --f7-toggle-height: 20px;
+    --f7-icons-color:var(--color-darkgrey);
+
+
+    /* dark mode:--f7-toggle-inactive-color: #555*/
+}

@@ -1,0 +1,41 @@
+<div class="layout">
+    <div class="header">
+        <div class="headerimage"><img src="/uc/settings/images/svg/uc_logo.original.svg" /></div>
+        <div class="headertitle">Unfolded Circle remote<BR>integration configurator</div>
+    </div>
+    <div class="messages">
+        <div id=message class="message"></div>
+    </div>
+    <div id=remotes class="remotes">~{section_remotes}</div>
+    <div class="settings">
+        <div class="setting">
+            <div>Lightmode</div>
+            <div class="toggle"
+                onclick="this.children.darkmode.checked = !this.children.darkmode.checked;toggleDarkMode(this)"><input
+                    type="checkbox" id=darkmode value="darkmode" ~{isdarkmode}><span class="toggle-icon"></span></div>
+            <div>Darkmode</div>
+        </div>
+        <div class="setting">
+            <div>Show examples</div>
+            <div class="toggle" id="exampleToggle"
+                onclick="this.children.showexamples.checked = !this.children.showexamples.checked;toggleExamples()">
+                <input type="checkbox" id=showexamples value="showexamples" ~{showexamples}><span class="toggle-icon"></span>
+            </div>
+        </div>
+    </div>
+    <div id=items class="items">
+        <div id=buttons class="buttons">
+            <div id=buttonviewtree class="button button-toggle on" onclick="viewTree()"><i
+                    class="f7-icons size-32">list_bullet_indent</i>openHAB
+                items</div>
+            <div id=buttonviewlist class="button button-toggle" onclick="viewList()"><i
+                    class="f7-icons size-32">list_bullet</i>UC Remote entities
+            </div>
+        </div>
+        <div id=itemtree class="itemview ~{itemtreeVisible}">~{section_items_tree}</div>
+        <div id=entitylist class="itemview ~{entitylistVisible}">~{section_entity_list}</div>
+    </div>
+    <div id=metadatacontainer class="metadatacontainer">~{section_metadata}</div>
+    <div class="footer">
+    </div>
+</div>

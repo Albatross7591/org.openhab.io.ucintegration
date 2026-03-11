@@ -1,0 +1,12 @@
+
+<!-- Custom Dropdown Structure -->
+<div class="custom-select" onclick="dropdownClick(this)">
+    <input type="text" id=~{id} name=~{id} class="hidden" value="~{value}">
+    <button id=selectbutton class="select-button">
+        <span id=selectvalue class="selected-value">~{text}</span>
+        <span class="arrow"></span>
+    </button>
+    <ul id=selectdropdown class="select-dropdown hidden">
+        ~{section_items}
+    </ul>
+</div>
