@@ -53,17 +53,17 @@ public class UcIntegrationServiceConstants {
     public static final String HTTP_PROTOCOL = "http";
     public static final String WS_PROTOCOL = "ws://";
 
-    public static final String INTEGRATION_VERSION = "0.1.0";
+    public static final String INTEGRATION_VERSION = "0.2.0";
     public static final String INTEGRATION_NAME = "openHAB";
-    public static final LocalDate INTEGRATION_RELEASE_DATE = LocalDate.of(2026, 3, 10);
+    public static final LocalDate INTEGRATION_RELEASE_DATE = LocalDate.of(2026, 12, 30);
     public static final String INTEGRATION_DEVELOPER = "Marijn Clarijs";
     public static final String INTEGRATION_DESCRIPTION = "Integration with openHAB for controlling openHAB items";
     public static final String INTEGRATION_PATH_BASE = "/uc";
-    // public static final String INTEGRATION_PATH_WILDCARD = INTEGRATION_PATH_BASE + "/*";
     public static final String INTEGRATION_WS_PATH = INTEGRATION_PATH_BASE + "/ws";
     public static final String INTEGRATION_IMAGE_PATH = INTEGRATION_PATH_BASE + "/image";
     public static final String INTEGRATION_VOICE_PATH = INTEGRATION_PATH_BASE + "/voice";
     public static final String INTEGRATION_SETTINGS_PATH = INTEGRATION_PATH_BASE + "/settings";
+    public static final String INTEGRATION_SETTINGS_REMOTE_PATH = INTEGRATION_SETTINGS_PATH + "/remote/";
     public static final String INTEGRATION_SETTINGS_CSS_PATH = INTEGRATION_SETTINGS_PATH + "/css/";
     public static final String INTEGRATION_SETTINGS_FONTS_PATH = INTEGRATION_SETTINGS_PATH + "/fonts/";
     public static final String INTEGRATION_SETTINGS_IMAGES_PATH = INTEGRATION_SETTINGS_PATH + "/images/";
@@ -135,4 +135,8 @@ public class UcIntegrationServiceConstants {
 
     public static final String VOICE_ASSISTANT_ID = "VoiceAssistant_openHAB";
     public static final String VOICE_ASSISTANT_TYPE = "VoiceAssistant";
+
+    public static final String WEBVIEW_ID = "Webview_openHAB";
+    public static final String WEBVIEW_TYPE = "Webview";
+    public static final String WEBVIEW_NAME = "openHAB setup";
 }

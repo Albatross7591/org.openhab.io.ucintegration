@@ -27,6 +27,7 @@ public enum MetadataConfigKeys {
     TYPE("type"),
     NAME("name"),
     FEATURES("features"),
+    SELECTED_OPTIONS("selected_options"),
     DEVICE_CLASS("device_class"),
     COMMAND("command"),
     COMMANDS("commands"),
@@ -40,6 +41,8 @@ public enum MetadataConfigKeys {
     MIN_VALUE("min_value"),
     MAX_VALUE("max_value"),
     OPTIONS("options"),
+    MEDIA_CLASS("media_class"),
+    MEDIA_TYPE("media_type"),
     NONE("");
 
     private final String text;

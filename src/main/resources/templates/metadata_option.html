@@ -1,4 +1,9 @@
 <div class="metadataconfigitem">
-    <div class="metadatalabel">~{name}</div>
-    <div class="metadatavalue"></div>
+    <div class="selectoption toggle"
+        onclick="this.children.selectedoption_~{id}.checked = !this.children.selectedoption_~{id}.checked;toggleSelectOptionClicked(this);toggleClicked(this)">
+        <input type="checkbox" id=selectedoption_~{id} name=selectedoption value="~{name}" ~{value}>
+        <span class="toggle-icon"></span>
+        <div>~{name}</div>
+    </div>
 </div>
+

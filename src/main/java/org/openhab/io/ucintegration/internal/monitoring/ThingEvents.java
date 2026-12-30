@@ -13,8 +13,16 @@
 
 package org.openhab.io.ucintegration.internal.monitoring;
 
+import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.THING_TYPE_UID_REMOTE;
+
+import java.util.Optional;
+
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.openhab.core.events.Event;
+import org.openhab.core.thing.events.ThingAddedEvent;
+import org.openhab.io.ucintegration.internal.openhab.thing.ThingFunctions;
+import org.openhab.io.ucintegration.internal.remote.RemoteFactory;
+import org.openhab.io.ucintegration.internal.remote.RemoteHandler;
 
 /**
  * This class handles openHAB thing events (received in {@link OpenhabEventSubscriber})
@@ -27,7 +35,11 @@ public class ThingEvents {
 
     public static void processThingAddedEvent(Event event) {
         /* Not Used */
-        // ThingAddedEvent thingAddedEvent = (ThingAddedEvent) event;
+        ThingAddedEvent thingAddedEvent = (ThingAddedEvent) event;
+        if (thingAddedEvent.getThing().thingTypeUID.equals(THING_TYPE_UID_REMOTE.getAsString())) {
+            Optional.ofNullable(ThingFunctions.getThing(thingAddedEvent.getThing()))
+                    .ifPresent(t -> RemoteFactory.addRemote(new RemoteHandler(t)));
+        }
     }
 
     public static void processThingRemovedEvent(Event event) {

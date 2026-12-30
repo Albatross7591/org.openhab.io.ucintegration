@@ -32,11 +32,14 @@ public class HttpPostParameters {
     public static final String CUSTOM_NAME = "customname";
     public static final String ENTITY_TYPE_ID = "entitytypeid";
     public static final String DEVICE_CLASS_ID = "deviceclassid";
+    public static final String MEDIA_CLASS_ID = "mediaclassid";
     public static final String FEATURE = "feature";
+    public static final String SELECTED_OPTION = "selectedoption";
     public static final String FEATURE_VALUE_ID = "featurevalueid";
+    public static final String DISPLAY_MODE = "display_mode";
 
     public static final Set<String> allFields() {
         return Set.of(ACTION, ACTIVE_VIEW, CONFIG_TYPE, METADATA_CONFIG_TYPE, ITEM_ID, CUSTOM_NAME, ENTITY_TYPE_ID,
-                DEVICE_CLASS_ID, FEATURE, FEATURE_VALUE_ID);
+                DEVICE_CLASS_ID, MEDIA_CLASS_ID, FEATURE, FEATURE_VALUE_ID, SELECTED_OPTION);
     }
 }

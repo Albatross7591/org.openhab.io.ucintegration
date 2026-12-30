@@ -24,4 +24,6 @@ import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataConfigKeys
 public class MediaplayerConfig {
     public static final String COMMANDS = MetadataConfigKeys.COMMANDS.toString();
     public static final String COMMAND_PREFIX = MetadataConfigKeys.COMMAND_PREFIX.toString();
+    public static final String MEDIA_CLASS = MetadataConfigKeys.MEDIA_CLASS.toString();
+    public static final String MEDIA_TYPE = MetadataConfigKeys.MEDIA_TYPE.toString();
 }

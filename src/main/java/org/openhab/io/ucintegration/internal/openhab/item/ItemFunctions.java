@@ -161,23 +161,23 @@ public class ItemFunctions {
         final StringJoiner stringJoiner = new StringJoiner(", ");
         stringJoiner.add("type: " + item.getType());
 
-        final Optional<StateDescription> stateDescription = Optional.ofNullable(item.getStateDescription());
-        if (stateDescription.isEmpty() || stateDescription.get().getOptions().isEmpty()) {
-            return stringJoiner.toString();
-        }
         if (Utils.isReadOnly(item)) {
             stringJoiner.add("item is Readonly");
         }
 
-        Optional.ofNullable(stateDescription.get().getMinimum())
-                .ifPresent(min -> stringJoiner.add("minimum: " + min.toString()));
-        Optional.ofNullable(stateDescription.get().getMaximum())
-                .ifPresent(max -> stringJoiner.add("maximum: " + max.toString()));
-        Optional.ofNullable(stateDescription.get().getMinimum())
-                .ifPresent(step -> stringJoiner.add("step: " + step.toString()));
+        final Optional<StateDescription> stateDescription = Optional.ofNullable(item.getStateDescription());
+        if (stateDescription.isPresent() && !stateDescription.get().getOptions().isEmpty()) {
 
-        stringJoiner.add("states: " + getItemStates(item).entrySet().stream().map(Entry::getValue).sorted()
-                .collect(Collectors.joining(", ")));
+            Optional.ofNullable(stateDescription.get().getMinimum())
+                    .ifPresent(min -> stringJoiner.add("minimum: " + min.toString()));
+            Optional.ofNullable(stateDescription.get().getMaximum())
+                    .ifPresent(max -> stringJoiner.add("maximum: " + max.toString()));
+            Optional.ofNullable(stateDescription.get().getMinimum())
+                    .ifPresent(step -> stringJoiner.add("step: " + step.toString()));
+
+            stringJoiner.add("states: " + getItemStates(item).entrySet().stream().map(Entry::getValue).sorted()
+                    .collect(Collectors.joining(", ")));
+        }
         return stringJoiner.toString();
     }
 
@@ -192,50 +192,70 @@ public class ItemFunctions {
         }
         HashMap<String, String> result = new HashMap<>();
         Set<ItemChannelLink> channelLinks = CHANNELS.getLinks(item.getName());
-        for (ItemChannelLink itemChannelLink : channelLinks) {
+        if (channelLinks.isEmpty()) {
+            Set<String> elements = new HashSet<>();
+            final List<CommandOption> duplicates = commandDescription.getCommandOptions().stream()
+                    .filter(s -> !elements.add(Objects.requireNonNullElse(s.getLabel(), s.getCommand())))
+                    .collect(Collectors.toList());
+            result.putAll(commandDescription.getCommandOptions().stream().filter(s -> !duplicates.contains(s))
+                    .collect(Collectors.toMap(s -> s.getCommand(),
+                            s -> Objects.requireNonNullElse(s.getLabel(), s.getCommand()))));
 
-            Configuration channelConfig = itemChannelLink.getConfiguration();
-            Optional<Object> configProfile = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_PROFILE));
-            Optional<Object> configFunction = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_FUNCTION));
-            if (configProfile.isPresent() && configProfile.get().equals(CHANNEL_CONFIG_TRANSFORM_MAP)
-                    && configFunction.isPresent()) {
-                final String service = configProfile.get().toString().split(":")[1];
-                final String function = configFunction.get().toString();
-                TransformationService transformation = TransformationHelper.getTransformationService(service);
-                for (CommandOption commandOption : commandDescription.getCommandOptions()) {
-                    String stateKey = Objects.requireNonNullElse(commandOption.getLabel(), commandOption.getCommand());
-                    if (Objects.nonNull(transformation)) {
-                        try {
-                            String stateValue = TransformationHelper.transform(transformation, function, "%s",
-                                    stateKey);
-                            if (Objects.isNull(stateValue) || stateValue.isEmpty()) {
-                                result.put(stateKey, stateKey);
-                            } else {
-                                result.put(stateKey, stateValue);
-                            }
-                        } catch (Exception ignore) {
-                            // ignore not mapped values
-                        }
-                    } else {
-                        result.put(stateKey, stateKey);
-                    }
+            for (CommandOption option : duplicates) {
+                Integer counter = 1;
+                final String state = Objects.requireNonNullElse(option.getLabel(), option.getCommand());
+                while (result.containsKey(String.format("%s (%s)", state, counter))) {
+                    counter += 1;
                 }
-            } else {
-                Set<String> elements = new HashSet<>();
-                final List<CommandOption> duplicates = commandDescription.getCommandOptions().stream()
-                        .filter(s -> !elements.add(Objects.requireNonNullElse(s.getLabel(), s.getCommand())))
-                        .collect(Collectors.toList());
-                result.putAll(commandDescription.getCommandOptions().stream().filter(s -> !duplicates.contains(s))
-                        .collect(Collectors.toMap(s -> s.getCommand(),
-                                s -> Objects.requireNonNullElse(s.getLabel(), s.getCommand()))));
+                result.put(String.format("%s (%s)", state, counter), state);
+            }
+        } else {
+            for (ItemChannelLink itemChannelLink : channelLinks) {
 
-                for (CommandOption option : duplicates) {
-                    Integer counter = 1;
-                    final String state = Objects.requireNonNullElse(option.getLabel(), option.getCommand());
-                    while (result.containsKey(String.format("%s (%s)", state, counter))) {
-                        counter += 1;
+                Configuration channelConfig = itemChannelLink.getConfiguration();
+                Optional<Object> configProfile = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_PROFILE));
+                Optional<Object> configFunction = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_FUNCTION));
+                if (configProfile.isPresent() && configProfile.get().equals(CHANNEL_CONFIG_TRANSFORM_MAP)
+                        && configFunction.isPresent()) {
+                    final String service = configProfile.get().toString().split(":")[1];
+                    final String function = configFunction.get().toString();
+                    TransformationService transformation = TransformationHelper.getTransformationService(service);
+                    for (CommandOption commandOption : commandDescription.getCommandOptions()) {
+                        String stateKey = Objects.requireNonNullElse(commandOption.getLabel(),
+                                commandOption.getCommand());
+                        if (Objects.nonNull(transformation)) {
+                            try {
+                                String stateValue = TransformationHelper.transform(transformation, function, "%s",
+                                        stateKey);
+                                if (Objects.isNull(stateValue) || stateValue.isEmpty()) {
+                                    result.put(stateKey, stateKey);
+                                } else {
+                                    result.put(stateKey, stateValue);
+                                }
+                            } catch (Exception ignore) {
+                                // ignore not mapped values
+                            }
+                        } else {
+                            result.put(stateKey, stateKey);
+                        }
                     }
-                    result.put(String.format("%s (%s)", state, counter), state);
+                } else {
+                    Set<String> elements = new HashSet<>();
+                    final List<CommandOption> duplicates = commandDescription.getCommandOptions().stream()
+                            .filter(s -> !elements.add(Objects.requireNonNullElse(s.getLabel(), s.getCommand())))
+                            .collect(Collectors.toList());
+                    result.putAll(commandDescription.getCommandOptions().stream().filter(s -> !duplicates.contains(s))
+                            .collect(Collectors.toMap(s -> s.getCommand(),
+                                    s -> Objects.requireNonNullElse(s.getLabel(), s.getCommand()))));
+
+                    for (CommandOption option : duplicates) {
+                        Integer counter = 1;
+                        final String state = Objects.requireNonNullElse(option.getLabel(), option.getCommand());
+                        while (result.containsKey(String.format("%s (%s)", state, counter))) {
+                            counter += 1;
+                        }
+                        result.put(String.format("%s (%s)", state, counter), state);
+                    }
                 }
             }
         }
@@ -253,55 +273,71 @@ public class ItemFunctions {
         }
         HashMap<String, String> result = new HashMap<>();
         Set<ItemChannelLink> channelLinks = CHANNELS.getLinks(item.getName());
-        for (ItemChannelLink itemChannelLink : channelLinks) {
+        if (channelLinks.isEmpty()) {
+            Set<String> elements = new HashSet<>();
+            final List<StateOption> duplicates = stateDescription.getOptions().stream()
+                    .filter(s -> !elements.add(Objects.requireNonNullElse(s.getLabel(), s.getValue())))
+                    .collect(Collectors.toList());
+            result.putAll(stateDescription.getOptions().stream().filter(s -> !duplicates.contains(s)).collect(
+                    Collectors.toMap(s -> s.getValue(), s -> Objects.requireNonNullElse(s.getLabel(), s.getValue()))));
 
-            Configuration channelConfig = itemChannelLink.getConfiguration();
-            Optional<Object> configProfile = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_PROFILE));
-            Optional<Object> configFunction = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_FUNCTION));
-            if (configProfile.isPresent() && configProfile.get().equals(CHANNEL_CONFIG_TRANSFORM_MAP)
-                    && configFunction.isPresent()) {
-                final String service = configProfile.get().toString().split(":")[1];
-                final String function = configFunction.get().toString();
-                TransformationService transformation = TransformationHelper.getTransformationService(service);
-                for (StateOption stateOption : stateDescription.getOptions()) {
-                    String stateKey = Objects.requireNonNullElse(stateOption.getLabel(), stateOption.getValue());
-                    if (Objects.nonNull(transformation)) {
-                        try {
-                            String stateValue = TransformationHelper.transform(transformation, function, "%s",
-                                    stateKey);
-                            if (Objects.isNull(stateValue) || stateValue.isEmpty()) {
-                                result.put(stateKey, stateKey);
-                            } else {
-                                result.put(stateKey, stateValue);
-                            }
-                        } catch (Exception ignore) {
-                            // ignore not mapped values
-                        }
-                    } else {
-                        result.put(stateKey, stateKey);
-                    }
+            for (StateOption option : duplicates) {
+                Integer counter = 1;
+                final String state = Objects.requireNonNullElse(option.getLabel(), option.getValue());
+                while (result.containsKey(String.format("%s (%s)", state, counter))) {
+                    counter += 1;
                 }
-            } else {
+                result.put(String.format("%s (%s)", state, counter), state);
+            }
+        } else {
+            for (ItemChannelLink itemChannelLink : channelLinks) {
 
-                Set<String> elements = new HashSet<>();
-                final List<StateOption> duplicates = stateDescription.getOptions().stream()
-                        .filter(s -> !elements.add(Objects.requireNonNullElse(s.getLabel(), s.getValue())))
-                        .collect(Collectors.toList());
-                result.putAll(stateDescription.getOptions().stream().filter(s -> !duplicates.contains(s))
-                        .collect(Collectors.toMap(s -> s.getValue(),
-                                s -> Objects.requireNonNullElse(s.getLabel(), s.getValue()))));
-
-                for (StateOption option : duplicates) {
-                    Integer counter = 1;
-                    final String state = Objects.requireNonNullElse(option.getLabel(), option.getValue());
-                    while (result.containsKey(String.format("%s (%s)", state, counter))) {
-                        counter += 1;
+                Configuration channelConfig = itemChannelLink.getConfiguration();
+                Optional<Object> configProfile = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_PROFILE));
+                Optional<Object> configFunction = Optional.ofNullable(channelConfig.get(CHANNEL_CONFIG_FUNCTION));
+                if (configProfile.isPresent() && configProfile.get().equals(CHANNEL_CONFIG_TRANSFORM_MAP)
+                        && configFunction.isPresent()) {
+                    final String service = configProfile.get().toString().split(":")[1];
+                    final String function = configFunction.get().toString();
+                    TransformationService transformation = TransformationHelper.getTransformationService(service);
+                    for (StateOption stateOption : stateDescription.getOptions()) {
+                        String stateKey = Objects.requireNonNullElse(stateOption.getLabel(), stateOption.getValue());
+                        if (Objects.nonNull(transformation)) {
+                            try {
+                                String stateValue = TransformationHelper.transform(transformation, function, "%s",
+                                        stateKey);
+                                if (Objects.isNull(stateValue) || stateValue.isEmpty()) {
+                                    result.put(stateKey, stateKey);
+                                } else {
+                                    result.put(stateKey, stateValue);
+                                }
+                            } catch (Exception ignore) {
+                                // ignore not mapped values
+                            }
+                        } else {
+                            result.put(stateKey, stateKey);
+                        }
                     }
-                    result.put(String.format("%s (%s)", state, counter), state);
+                } else {
+                    Set<String> elements = new HashSet<>();
+                    final List<StateOption> duplicates = stateDescription.getOptions().stream()
+                            .filter(s -> !elements.add(Objects.requireNonNullElse(s.getLabel(), s.getValue())))
+                            .collect(Collectors.toList());
+                    result.putAll(stateDescription.getOptions().stream().filter(s -> !duplicates.contains(s))
+                            .collect(Collectors.toMap(s -> s.getValue(),
+                                    s -> Objects.requireNonNullElse(s.getLabel(), s.getValue()))));
+
+                    for (StateOption option : duplicates) {
+                        Integer counter = 1;
+                        final String state = Objects.requireNonNullElse(option.getLabel(), option.getValue());
+                        while (result.containsKey(String.format("%s (%s)", state, counter))) {
+                            counter += 1;
+                        }
+                        result.put(String.format("%s (%s)", state, counter), state);
+                    }
                 }
             }
         }
-
         return result;
     }
 
@@ -325,6 +361,18 @@ public class ItemFunctions {
     public static List<Item> getParentItems(Item item) {
         return ITEMS.getItems().stream().filter(i -> item.getGroupNames().contains(i.getName()))
                 .collect(Collectors.toList());
+    }
+
+    public static Boolean hasItemCommands(@Nullable Item item) {
+        if (Objects.isNull(item)) {
+            return false;
+        }
+        item = Objects.requireNonNull(item);
+        final CommandDescription commandDescription = item.getCommandDescription();
+        if (Objects.isNull(commandDescription) || commandDescription.getCommandOptions().isEmpty()) {
+            return false;
+        }
+        return true;
     }
 
     public static Boolean hasMemberItems(String itemId) {
@@ -423,11 +471,20 @@ public class ItemFunctions {
             if (ChannelTypesUid.MEDIAPLAYER.contains(channelType.getAsString())) {
                 result = getPreferredEntityType(result, EntityType.MEDIA_PLAYER);
             }
+            if (ChannelTypesUid.NUMBER.contains(channelType.getAsString())) {
+                result = getPreferredEntityType(result, EntityType.NUMBER);
+            }
+            if (ChannelTypesUid.REMOTE.contains(channelType.getAsString())) {
+                result = getPreferredEntityType(result, EntityType.REMOTE);
+            }
             if (ChannelTypesUid.SENSOR.contains(channelType.getAsString())) {
                 result = getPreferredEntityType(result, EntityType.SENSOR);
             }
             if (ChannelTypesUid.SWITCH.contains(channelType.getAsString())) {
                 result = getPreferredEntityType(result, EntityType.SWITCH);
+            }
+            if (ChannelTypesUid.VOICE_ASSISTANT.contains(channelType.getAsString())) {
+                result = getPreferredEntityType(result, EntityType.VOICE_ASSISTANT);
             }
         }
 

@@ -26,6 +26,7 @@ import org.openhab.io.ucintegration.internal.uc.entity.Entity;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFactory;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistant;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.Webview;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -106,6 +107,11 @@ public class MappingData extends MappingBase {
     public MappingData(VoiceAssistant voiceAssistant) {
         super(voiceAssistant);
         optionalMappedEntity = Optional.of(new MappingEntity(voiceAssistant));
+    }
+
+    public MappingData(Webview webview) {
+        super(webview);
+        optionalMappedEntity = Optional.of(new MappingEntity(webview));
     }
 
     public Set<MappingData> getMappingDataMembers() {

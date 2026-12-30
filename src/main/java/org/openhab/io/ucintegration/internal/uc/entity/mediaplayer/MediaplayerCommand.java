@@ -78,5 +78,7 @@ public class MediaplayerCommand {
     public static final EntityCommands SUBTITLE = EntityCommands.SUBTITLE;
     public static final EntityCommands SEARCH = EntityCommands.SEARCH;
     public static final EntityCommands SETTINGS = EntityCommands.SETTINGS;
+    public static final EntityCommands PLAY_MEDIA = EntityCommands.PLAY_MEDIA;
+    public static final EntityCommands CLEAR_PLAYLIST = EntityCommands.CLEAR_PLAYLIST;
     public static final EntityCommands NONE = EntityCommands.NONE;
 }

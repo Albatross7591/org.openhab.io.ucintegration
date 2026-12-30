@@ -75,6 +75,8 @@ public enum MediaplayerCommandType implements PrimitiveType, State, Command {
     SUBTITLE,
     SEARCH,
     SETTINGS,
+    PLAY_MEDIA,
+    CLEAR_PLAYLIST,
     NONE;
 
     public static MediaplayerCommandType parse(@Nullable final String text) {

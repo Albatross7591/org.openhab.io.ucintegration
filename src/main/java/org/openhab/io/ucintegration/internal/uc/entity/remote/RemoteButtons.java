@@ -45,13 +45,13 @@ public enum RemoteButtons {
     @UppercaseEnum
     DPAD_MIDDLE,
     @UppercaseEnum
-    GREEN,
+    GREEN, // only remote Two
     @UppercaseEnum
-    YELLOW,
+    YELLOW, // only remote Two
     @UppercaseEnum
-    RED,
+    RED, // only remote Two
     @UppercaseEnum
-    BLUE,
+    BLUE, // only remote Two
     @UppercaseEnum
     CHANNEL_UP,
     @UppercaseEnum
@@ -63,5 +63,11 @@ public enum RemoteButtons {
     @UppercaseEnum
     NEXT,
     @UppercaseEnum
-    POWER
+    POWER,
+    @UppercaseEnum
+    STOP, // only remote 3
+    @UppercaseEnum
+    RECORD, // only remote 3
+    @UppercaseEnum
+    MENU // only remote 3
 }

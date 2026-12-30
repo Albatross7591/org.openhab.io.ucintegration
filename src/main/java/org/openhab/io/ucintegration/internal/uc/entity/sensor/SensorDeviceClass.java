@@ -16,6 +16,8 @@ import java.util.Objects;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.openhab.io.ucintegration.internal.uc.entity.EnumWithDescription;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberDeviceClass;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 
 /**
@@ -24,12 +26,15 @@ import org.openhab.io.ucintegration.internal.utils.Utils;
  * @author Marijn Clarijs - Initial contribution
  */
 @NonNullByDefault
-public enum SensorDeviceClass {
+public enum SensorDeviceClass implements EnumWithDescription {
     CUSTOM("custom", "Custom"),
+    AUDIO_LEVEL("audio_level", "Audio Level (db)"),
     BATTERY("battery", "Battery (%)"),
     CURRENT("current", "Current (A)"),
+    DURATION("duration", "Duration (s)"),
     ENERGY("energy", "Energy (kWh)"),
     HUMIDITY("humidity", "Humidity (%)"),
+    ILLUMINANCE("illuminance", "Illuminance (lx)"),
     POWER("power", "Power (W)"),
     TEMPERATURE("temperature", "Temperature (°C)"),
     VOLTAGE("voltage", "Voltage (V)"),
@@ -54,6 +59,10 @@ public enum SensorDeviceClass {
             }
         }
         return NONE;
+    }
+
+    public static SensorDeviceClass parse(@Nullable final NumberDeviceClass device) {
+        return Objects.isNull(device) ? NONE : parse(device.name());
     }
 
     @Override

@@ -20,6 +20,7 @@ import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstant
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.INTEGRATION_SETTINGS_METADATA_PATH;
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.INTEGRATION_SETTINGS_PATH;
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.INTEGRATION_SETTINGS_POPUP_PATH;
+import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.INTEGRATION_SETTINGS_REMOTE_PATH;
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.INTEGRATION_SETTINGS_SCRIPTS_PATH;
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.INTEGRATION_SETTINGS_VIEW_LIST_PATH;
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.INTEGRATION_SETTINGS_VIEW_TREENODE_PATH;
@@ -108,6 +109,14 @@ public class SettingsServlet extends HttpServlet {
             Files.serveScriptFile(path, response);
             return;
         }
+
+        if (path.toLowerCase().startsWith(INTEGRATION_SETTINGS_REMOTE_PATH)) {
+            response.setCharacterEncoding(UTF_8);
+            response.getWriter()
+                    .write(Responses.getRemoteSetupPage(path.replace(INTEGRATION_SETTINGS_REMOTE_PATH, "")));
+            return;
+        }
+
         if (path.toLowerCase().startsWith(INTEGRATION_SETTINGS_METADATA_PATH)) {
             response.setCharacterEncoding(UTF_8);
             response.getWriter().write(Responses.getMetadataPart(path.replace(INTEGRATION_SETTINGS_METADATA_PATH, "")));
@@ -164,7 +173,15 @@ public class SettingsServlet extends HttpServlet {
 
         logger.trace("Settings servlet received (POST): parameters: {}", Utils.mapToString(request.getParameterMap()));
 
-        if (Objects.nonNull(request.getParameter(HttpPostData.Parameters.ACTION))) {
+        String path = Objects.requireNonNullElse(request.getRequestURI(), "");
+        if (path.toLowerCase().startsWith(INTEGRATION_SETTINGS_REMOTE_PATH)) {
+            HttpResultData result = Actions.doActionRemote(request, response);
+            if (result.getCode().equals(HttpStatus.OK_200)) {
+                response.setCharacterEncoding(UTF_8);
+                response.getWriter().write(result.getPage());
+            }
+            return;
+        } else if (Objects.nonNull(request.getParameter(HttpPostData.Parameters.ACTION))) {
             HttpResultData result = Actions.doAction(request, response);
             if (result.getCode().equals(HttpStatus.OK_200)) {
                 response.setCharacterEncoding(UTF_8);

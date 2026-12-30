@@ -28,8 +28,10 @@ import org.openhab.core.library.types.RewindFastforwardType;
 import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.types.State;
 import org.openhab.core.types.UnDefType;
+import org.openhab.io.ucintegration.internal.monitoring.ItemEvents;
 import org.openhab.io.ucintegration.internal.openhab.voice.VoiceFunctions;
 import org.openhab.io.ucintegration.internal.uc.entity.Entity;
+import org.openhab.io.ucintegration.internal.uc.entity.EntityCommands;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityStates;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
@@ -43,11 +45,13 @@ import org.openhab.io.ucintegration.internal.uc.entity.light.LightFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.light.LightState;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerState;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberState;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteState;
 import org.openhab.io.ucintegration.internal.uc.entity.select.SelectState;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorState;
 import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.SwitchState;
 import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistantState;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.WebviewState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -97,6 +101,8 @@ public class MappingState {
                 return getStateLight(mappingData);
             case EntityType.MEDIA_PLAYER:
                 return getStateMediaplayer(mappingData);
+            case EntityType.NUMBER:
+                return getStateNumber(mappingData);
             case EntityType.REMOTE:
                 return getStateRemote(mappingData);
             case EntityType.SELECT:
@@ -107,6 +113,8 @@ public class MappingState {
                 return getStateSwitch(mappingData);
             case EntityType.VOICE_ASSISTANT:
                 return getStateVoiceAssistant(mappingData);
+            case EntityType.WEBVIEW:
+                return getStateWebview(mappingData);
             case EntityType.EMPTY:
                 return EntityStates.UNAVAILABLE;
             default:
@@ -128,6 +136,8 @@ public class MappingState {
                 return getStateLightAdvanced(groupMappingData);
             case EntityType.MEDIA_PLAYER:
                 return getStateMediaplayerAdvanced(groupMappingData);
+            case EntityType.NUMBER:
+                return getStateNumber(groupMappingData);
             case EntityType.REMOTE:
                 return getStateRemoteAdvanced(groupMappingData);
             case EntityType.SELECT:
@@ -138,6 +148,8 @@ public class MappingState {
                 return getStateSwitchAdvanced(groupMappingData);
             case EntityType.VOICE_ASSISTANT:
                 return getStateVoiceAssistant(groupMappingData);
+            case EntityType.WEBVIEW:
+                return getStateWebview(groupMappingData);
             case EntityType.EMPTY:
                 return EntityStates.UNAVAILABLE;
             default:
@@ -400,6 +412,14 @@ public class MappingState {
         return groupState;
     }
 
+    private static final EntityStates getStateNumber(MappingData mappingData) {
+        // only supports ON
+        if (Objects.isNull(mappingData.mappedItem().getState())) {
+            return NumberState.UNAVAILABLE;
+        }
+        return NumberState.ON;
+    }
+
     private static final EntityStates getStateRemote(MappingData mappingData) {
         if ((mappingData.mappedItem().isSwitchItem() || mappingData.mappedItem().isDimmerItem()
                 || mappingData.mappedItem().isColorItem())
@@ -483,6 +503,10 @@ public class MappingState {
             return VoiceAssistantState.ON;
         }
         return VoiceAssistantState.UNAVAILABLE;
+    }
+
+    private static final EntityStates getStateWebview(MappingData mappingData) {
+        return WebviewState.ON;
     }
 
     private static final EntityStates getStateSwitchAdvanced(MappingData groupMappingData) {

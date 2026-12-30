@@ -20,7 +20,7 @@ import java.lang.annotation.Target;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 
 /**
- * Annotation for used in custom GSON exclusion strategy {@link AnnotationExclusionStrategy}
+ * Annotation for used in serializing uppercase enum values in GSON {@link LowercaseEnumTypeAdapterFactoryExt}
  *
  * @author Marijn Clarijs - Initial contribution
  */

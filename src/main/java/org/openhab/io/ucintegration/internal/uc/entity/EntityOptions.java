@@ -46,6 +46,35 @@ public enum EntityOptions {
     AUDIO_CFG("audio_cfg"),
     PROFILES("profiles"),
     PREFERRED_PROFILE("preferred_profile"),
+    MIN("min"),
+    MAX("max"),
+    STEP("step"),
+    UNIT("unit"),
+    DISPLAY_MODE("display_mode"),
+
+    URL("url"),
+    METHOD("method"),
+    USERNAME("username"),
+    PASSWORD("password"),
+    TOKEN("token"),
+    HEADER_NAME("header_name"),
+    HEADER_VALUE("header_value"),
+    CERTIFICATE_SHA256("certificate_sha256"),
+    ALLOW_INVALID_CERTIFICATE("allow_invalid_certificate"),
+    // NAME("name"), // cookie settings webview not implemented
+    // VALUE("value"), // cookie settings webview not implemented
+    // DOMAIN("domain"), // cookie settings webview not implemented
+    // PATH("path"), // cookie settings webview not implemented
+    // SECURE("secure"), // cookie settings webview not implemented
+    // HTTP_ONLY("http_only"), // cookie settings webview not implemented
+    // EXPIRES("expires"), // cookie settings webview not implemented
+    ZOOM("zoom"),
+    BACKGROUND_COLOR("background_color"),
+    USER_AGENT("user_agent"),
+    SHOW_NAVIGATION("show_navigation"),
+    RELOAD_INTERVAL("reload_interval"),
+    DEVICE_API("device_api"),
+
     NONE("");
 
     private final String text;

@@ -31,7 +31,6 @@ import org.openhab.core.thing.Thing;
 import org.openhab.core.voice.STTEvent;
 import org.openhab.core.voice.STTListener;
 import org.openhab.core.voice.STTService;
-import org.openhab.core.voice.STTServiceHandle;
 import org.openhab.core.voice.SpeechRecognitionErrorEvent;
 import org.openhab.core.voice.SpeechRecognitionEvent;
 import org.openhab.core.voice.text.InterpretationException;
@@ -111,7 +110,7 @@ public class RemoteHandler implements STTListener {
 
     public void setSubcribeEntities(List<String> entities) {
         // only process known entities
-        List<String> knownEntities = entities.stream().filter(s -> MappingRegistry.keySet().contains(s)).toList();
+        final List<String> knownEntities = entities.stream().filter(s -> MappingRegistry.keySet().contains(s)).toList();
 
         // remove all entities not on known entity list
         MonitoredItems.removeItems(getId(),
@@ -120,7 +119,7 @@ public class RemoteHandler implements STTListener {
         MonitoredItems.addItems(getId(), knownEntities);
         subscribeEntities.clear();
         for (String entity : knownEntities) {
-            Entity subscribeEntity = MappingRegistry.getEntity(entity);
+            final Entity subscribeEntity = MappingRegistry.getEntity(entity);
             if (Objects.nonNull(subscribeEntity)) {
                 subscribeEntities.put(entity, subscribeEntity.entityType);
             }
@@ -214,12 +213,14 @@ public class RemoteHandler implements STTListener {
             voiceCommands.addSamples(msg.getVoiceData());
         } else if (msg.hasVoiceEnd()) {
             logger.debug("Starting voice command recognition");
-            Optional<AudioStream> audio = Optional.ofNullable(voiceCommands.getAudioStreamVolumeAdjusted(32f));
-            Optional<STTService> service = Optional.ofNullable(VoiceFunctions.getSTT(voiceCommands.getProfileId()));
+            final Optional<AudioStream> audio = Optional.ofNullable(voiceCommands.getAudioStreamVolumeAdjusted(32f));
+            final Optional<STTService> service = Optional
+                    .ofNullable(VoiceFunctions.getSTT(voiceCommands.getProfileId()));
             if (service.isPresent() && audio.isPresent()) {
                 try {
-                    STTServiceHandle serviceHandle = service.get().recognize((STTListener) this, audio.get(),
-                            Locale.getDefault(), Set.of());
+                    // received object not used
+                    // STTServiceHandle serviceHandle =
+                    service.get().recognize((STTListener) this, audio.get(), Locale.getDefault(), Set.of());
                 } catch (Exception e) {
                     logger.error("Service voice recognition error: {}", e.getMessage());
                 }
@@ -229,13 +230,14 @@ public class RemoteHandler implements STTListener {
 
     @Override
     public void sttEventReceived(STTEvent sttEvent) {
-        AssistantEvent assistantEventData = new AssistantEvent(voiceCommands.getSessionId());
+        final AssistantEvent assistantEventData = new AssistantEvent(voiceCommands.getSessionId());
         if (sttEvent instanceof SpeechRecognitionEvent) {
             SpeechRecognitionEvent speechRecognitionEvent = (SpeechRecognitionEvent) sttEvent;
             logger.debug("Received recognition result: {}", speechRecognitionEvent.getTranscript());
             try {
                 VoiceFunctions.interpret(speechRecognitionEvent.getTranscript());
-                Long resultId = VoiceCommandResults.storeVoiceCommandResult(speechRecognitionEvent.getTranscript());
+                final Long resultId = VoiceCommandResults
+                        .storeVoiceCommandResult(speechRecognitionEvent.getTranscript());
                 if (VoiceFunctions.hasTTSs() && voiceCommands.speechResponseEnabled()) {
                     assistantEventData.type = AssistantEventType.SPEECH_RESPONSE;
                     assistantEventData.data = new AssistantSpeechResponse(resultId);
@@ -253,7 +255,7 @@ public class RemoteHandler implements STTListener {
                     new AssistantEvent(voiceCommands.getSessionId(), AssistantEventType.FINISHED)).toJson());
             voiceCommands.stopSession();
         } else if (sttEvent instanceof SpeechRecognitionErrorEvent) {
-            SpeechRecognitionErrorEvent speechRecognitionErrorEvent = (SpeechRecognitionErrorEvent) sttEvent;
+            final SpeechRecognitionErrorEvent speechRecognitionErrorEvent = (SpeechRecognitionErrorEvent) sttEvent;
             assistantEventData.type = AssistantEventType.ERROR;
             assistantEventData.data = new AssistantError(AssistantErrorCode.NO_TEXT_RECOGNIZED,
                     speechRecognitionErrorEvent.getMessage());

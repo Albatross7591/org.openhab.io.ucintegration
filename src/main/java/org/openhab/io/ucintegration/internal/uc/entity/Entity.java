@@ -35,7 +35,11 @@ import org.openhab.io.ucintegration.internal.utils.Utils;
 public class Entity extends EntityBase {
     public EnumSet<EntityFeatures> features = EnumSet.noneOf(EntityFeatures.class);
     public HashMap<String, String> name = new HashMap<>();
+    public @Nullable String icon;
+    public @Nullable HashMap<String, String> description;
     public @Nullable String area;
+
+    public HashMap<EntityAttributes, Object> attributes = new HashMap<>();
 
     public Boolean hasSimpleCommand(String command) {
         return false;

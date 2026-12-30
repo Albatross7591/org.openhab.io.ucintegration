@@ -33,11 +33,11 @@ public class RemoteConfig {
     }
 
     public RemoteConfig(Thing thing) {
-        Map<String, Object> configProperties = thing.getConfiguration().getProperties();
+        final Map<String, Object> configProperties = thing.getConfiguration().getProperties();
         hostname = configProperties.getOrDefault("hostname", "").toString();
         apikey = configProperties.getOrDefault("apikey", "").toString();
 
-        Map<String, String> properties = thing.getProperties();
+        final Map<String, String> properties = thing.getProperties();
         macAddress = properties.getOrDefault("macAddress", "");
     }
 }

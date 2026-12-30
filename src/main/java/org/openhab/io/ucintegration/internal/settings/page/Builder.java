@@ -43,6 +43,7 @@ import org.openhab.io.ucintegration.internal.settings.controls.TreeView;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.cover.CoverDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerDeviceClass;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.SwitchDeviceClass;
 
@@ -138,6 +139,11 @@ public class Builder {
             controls.put(Templates.Controls.CONTROL_DROPDOWN_DEVICE_MEDIAPLAYER,
                     Dropdown.buildDeviceClassMediaplayerDropdown((MediaplayerDeviceClass) values
                             .get((Templates.Controls.CONTROL_DROPDOWN_DEVICE_MEDIAPLAYER))));
+        }
+        if (page.contains(String.format("~{%s}", Templates.Controls.CONTROL_DROPDOWN_DEVICE_NUMBER))
+                && values.containsKey(Templates.Controls.CONTROL_DROPDOWN_DEVICE_NUMBER)) {
+            controls.put(Templates.Controls.CONTROL_DROPDOWN_DEVICE_NUMBER, Dropdown.buildDeviceClassNumberDropdown(
+                    (NumberDeviceClass) values.get((Templates.Controls.CONTROL_DROPDOWN_DEVICE_NUMBER))));
         }
         if (page.contains(String.format("~{%s}", Templates.Controls.CONTROL_DROPDOWN_DEVICE_SENSOR))
                 && values.containsKey(Templates.Controls.CONTROL_DROPDOWN_DEVICE_SENSOR)) {
@@ -286,7 +292,7 @@ public class Builder {
         } else if (metadata.isMember()) {
             return Templates.MAP_ITEM_ICON.getOrDefault(item.getClass(), Templates.Icons.MEMBER);
         } else if (!metadata.isEntityTypeEmpty()) {
-            return Templates.MAP_ENTITY_ICON.getOrDefault(metadata.getEntityType(), Templates.Icons.POINT);
+            return metadata.getEntityType().getIcon();
         } else if (semantics.toLowerCase().equals("equipment")) {
             return Templates.Icons.EQUIPEMENT;
         } else if (semantics.toLowerCase().equals("location")) {

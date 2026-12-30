@@ -15,6 +15,7 @@ package org.openhab.io.ucintegration.internal.uc.entity.mediaplayer;
 import java.util.HashMap;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.openhab.io.ucintegration.internal.openhab.media.MediaPlayAction;
 
 /**
  * command parameters of a mediaplayer entity
@@ -30,6 +31,9 @@ public class MediaplayerCommandParams {
     public static final String SHUFFLE = "shuffle";
     public static final String SELECT_SOURCE = "source";
     public static final String SELECT_SOUND_MODE = "mode";
+    public static final String MEDIA_ID = "media_id";
+    public static final String MEDIA_TYPE = "media_type";
+    public static final String ACTION = "action";
 
     private HashMap<String, String> parameters;
 
@@ -61,6 +65,18 @@ public class MediaplayerCommandParams {
         return parameters.getOrDefault(SELECT_SOUND_MODE, "");
     }
 
+    public String getMediaId() {
+        return parameters.getOrDefault(MEDIA_ID, "");
+    }
+
+    public String getMediaType() {
+        return parameters.getOrDefault(MEDIA_TYPE, "");
+    }
+
+    public MediaPlayAction getAction() {
+        return MediaPlayAction.parse(parameters.get(ACTION));
+    }
+
     public Boolean hasMediaPosition() {
         return parameters.containsKey(MEDIA_POSITION);
     }
@@ -83,5 +99,17 @@ public class MediaplayerCommandParams {
 
     public Boolean hasSoundMode() {
         return parameters.containsKey(SELECT_SOUND_MODE);
+    }
+
+    public Boolean hasMediaId() {
+        return parameters.containsKey(MEDIA_ID);
+    }
+
+    public Boolean hasMediaType() {
+        return parameters.containsKey(MEDIA_TYPE);
+    }
+
+    public Boolean hasAction() {
+        return parameters.containsKey(ACTION);
     }
 }

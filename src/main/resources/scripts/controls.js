@@ -91,6 +91,14 @@ function textFilterChanged(text) {
 function toggleClicked(toggle) {
     // nothing
 }
+
+function toggleSelectOptionClicked(toggle) {
+    var toggleAll = document.getElementById("selectedoption_select_all_options");
+    if (toggleAll != toggle.querySelector('input') && toggle.querySelector('input').checked) {
+        toggleAll.checked = false;
+    }
+}
+
 function toggleTreeItem(id, element) {
     loadNodeMembers(id, element.parentElement.parentElement.children.members);
     element.parentElement.parentElement.children.members.classList.toggle("hidden");

@@ -1,0 +1,34 @@
+<div class="section options shown">
+    <div class="metadatatitle">Options</div>
+
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Minimum Value<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Minimum value (inclusive), 'null': no lower limit.">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=min name=min value="~{min}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Maximum Value<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Maximum value (inclusive), 'null': no upper limit.">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=max name=max value="~{max}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Step<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Step size between values, must be greater than 0. Smallest step size: 0.000001.">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=step name=step value="~{step}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Decimals<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Number of decimal places to show in the UI: 0..6.">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=decimals name=decimals value="~{decimals}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Custom Unit<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Optional unit label of the value, shown next to the value in the UI. E.g. %, dB, °C.">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=unit name=unit value="~{unit}"></div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Display mode<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Hint for the preferred default representation in the UI: auto, slider, stepper.">info_circle_fill</i></div></div>
+        <div class="metadatavalue">
+            ~{control_dropdown_display_mode}
+        </div>
+    </div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Readable<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="The current value cannot be read from the device and will receive updates. The Remote keeps the last sent value.">info_circle_fill</i></div></div>
+        <div class="metadatavalue toggle" onclick="this.children.invert.checked = !this.children.invert.checked;toggleClick(this)"><input type="checkbox" id=readable name=readable value="true" ~{readable}><span class="toggle-icon"></span></div>
+    </div>
+</div>

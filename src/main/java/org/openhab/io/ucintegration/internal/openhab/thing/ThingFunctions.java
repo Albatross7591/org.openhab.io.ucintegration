@@ -22,6 +22,7 @@ import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingRegistry;
 import org.openhab.core.thing.ThingUID;
+import org.openhab.core.thing.dto.ThingDTO;
 import org.openhab.io.ucintegration.internal.UcIntegrationServiceContext;
 import org.osgi.service.component.annotations.Reference;
 
@@ -39,6 +40,11 @@ public class ThingFunctions {
     @Nullable
     public static Thing getThing(ThingUID thingUID) {
         return THINGS.get(thingUID);
+    }
+
+    @Nullable
+    public static Thing getThing(ThingDTO thing) {
+        return THINGS.get(new ThingUID(thing.UID));
     }
 
     @Nullable

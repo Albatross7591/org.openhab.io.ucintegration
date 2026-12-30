@@ -28,6 +28,8 @@ import org.openhab.io.ucintegration.internal.uc.entity.cover.Cover;
 import org.openhab.io.ucintegration.internal.uc.entity.cover.CoverDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.Mediaplayer;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerDeviceClass;
+import org.openhab.io.ucintegration.internal.uc.entity.number.Number;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteConfig;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.Sensor;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorDeviceClass;
@@ -150,6 +152,12 @@ public class Settings {
                 properties.put(Templates.Visible.SECTION_COMMANDS, Templates.Values.HIDDEN);
                 properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
                 break;
+            case EntityType.NUMBER:
+                // Commands only supported on advanced mediaplayer config (group item)
+                properties.put(Templates.Visible.FEATURE_NUMBER, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.SECTION_COMMANDS, Templates.Values.HIDDEN);
+                properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
+                break;
             case EntityType.REMOTE:
                 properties.put(Templates.Visible.FEATURE_REMOTE, Templates.Values.SHOWN);
                 properties.put(Templates.Visible.SECTION_DEVICE_CLASS, Templates.Values.HIDDEN);
@@ -181,6 +189,12 @@ public class Settings {
                 properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
                 break;
             case EntityType.VOICE_ASSISTANT:
+                properties.put(Templates.Visible.SECTION_DEVICE_CLASS, Templates.Values.HIDDEN);
+                properties.put(Templates.Visible.SECTION_FEATURES, Templates.Values.HIDDEN);
+                properties.put(Templates.Visible.SECTION_COMMANDS, Templates.Values.HIDDEN);
+                properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
+                break;
+            case EntityType.WEBVIEW:
                 properties.put(Templates.Visible.SECTION_DEVICE_CLASS, Templates.Values.HIDDEN);
                 properties.put(Templates.Visible.SECTION_FEATURES, Templates.Values.HIDDEN);
                 properties.put(Templates.Visible.SECTION_COMMANDS, Templates.Values.HIDDEN);
@@ -265,6 +279,12 @@ public class Settings {
                 properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
                 break;
             case EntityType.VOICE_ASSISTANT:
+                properties.put(Templates.Visible.SECTION_DEVICE_CLASS, Templates.Values.HIDDEN);
+                properties.put(Templates.Visible.SECTION_FEATURES, Templates.Values.HIDDEN);
+                properties.put(Templates.Visible.SECTION_COMMANDS, Templates.Values.HIDDEN);
+                properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
+                break;
+            case EntityType.WEBVIEW:
                 properties.put(Templates.Visible.SECTION_DEVICE_CLASS, Templates.Values.HIDDEN);
                 properties.put(Templates.Visible.SECTION_FEATURES, Templates.Values.HIDDEN);
                 properties.put(Templates.Visible.SECTION_COMMANDS, Templates.Values.HIDDEN);
@@ -361,7 +381,10 @@ public class Settings {
                     break;
                 case EntityType.MEDIA_PLAYER:
                     properties.put(Templates.Visible.FEATURE_MEDIAPLAYER, Templates.Values.SHOWN);
-                    if (!mappingData.mappedMetadata().hasFeature(EntityFeatures.SEND_CMD)) {
+                    if (!mappingData.mappedMetadata().hasFeature(EntityFeatures.SEND_CMD)
+                            && !mappingData.mappedMetadata().hasFeature(EntityFeatures.BROWSE_MEDIA)
+                            && !mappingData.mappedMetadata().hasFeature(EntityFeatures.SEARCH_MEDIA)
+                            && !mappingData.mappedMetadata().hasFeature(EntityFeatures.PLAY_MEDIA)) {
                         properties.put(Templates.Visible.SECTION_ENTITY_CONFIG, Templates.Values.HIDDEN);
                     }
                     properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
@@ -387,6 +410,9 @@ public class Settings {
                     break;
                 case EntityType.VOICE_ASSISTANT:
                     properties.put(Templates.Visible.FEATURE_VOICE_ASSISTANT, Templates.Values.SHOWN);
+                    properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
+                    break;
+                case EntityType.WEBVIEW:
                     properties.put(Templates.Visible.SECTION_OPTIONS, Templates.Values.HIDDEN);
                     break;
                 default:
@@ -445,19 +471,23 @@ public class Settings {
             configValues.put(Templates.Controls.CONTROL_DROPDOWN_ENTITY_ITEM_IS_READONLY, Boolean.TRUE);
         }
 
-        if (mappingData.mappedEntity().getEntity().entityType.equals(EntityType.COVER)) {
+        if (mappingData.mappedMetadata().isCoverEntity()) {
             configValues.put(Templates.Controls.CONTROL_DROPDOWN_DEVICE_COVER, Objects.requireNonNullElse(
                     (((Cover) mappingData.mappedEntity().getEntity()).deviceClass), CoverDeviceClass.NONE));
         }
-        if (mappingData.mappedEntity().getEntity().entityType.equals(EntityType.MEDIA_PLAYER)) {
+        if (mappingData.mappedMetadata().isMediaplayerEntity()) {
             configValues.put(Templates.Controls.CONTROL_DROPDOWN_DEVICE_MEDIAPLAYER, Objects.requireNonNullElse(
                     ((Mediaplayer) mappingData.mappedEntity().getEntity()).deviceClass, MediaplayerDeviceClass.NONE));
         }
-        if (mappingData.mappedEntity().getEntity().entityType.equals(EntityType.SENSOR)) {
+        if (mappingData.mappedMetadata().isNumberEntity()) {
+            configValues.put(Templates.Controls.CONTROL_DROPDOWN_DEVICE_NUMBER, Objects.requireNonNullElse(
+                    ((Number) mappingData.mappedEntity().getEntity()).deviceClass, NumberDeviceClass.CUSTOM));
+        }
+        if (mappingData.mappedMetadata().isSensorEntity()) {
             configValues.put(Templates.Controls.CONTROL_DROPDOWN_DEVICE_SENSOR, Objects.requireNonNullElse(
                     ((Sensor) mappingData.mappedEntity().getEntity()).deviceClass, SensorDeviceClass.NONE));
         }
-        if (mappingData.mappedEntity().getEntity().entityType.equals(EntityType.SWITCH)) {
+        if (mappingData.mappedMetadata().isSwitchEntity()) {
             configValues.put(Templates.Controls.CONTROL_DROPDOWN_DEVICE_SWITCH, Objects.requireNonNullElse(
                     ((Switch) mappingData.mappedEntity().getEntity()).deviceClass, SwitchDeviceClass.NONE));
         }

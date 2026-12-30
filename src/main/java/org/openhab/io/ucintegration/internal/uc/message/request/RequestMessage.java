@@ -29,5 +29,7 @@ public class RequestMessage {
     public static final String GET_ENTITY_STATES = "get_entity_states";
     public static final String SUBSCRIBE_EVENTS = "subscribe_events";
     public static final String SETUP_DRIVER = "setup_driver";
+    public static final String BROWSE_MEDIA = "browse_media";
+    public static final String SEARCH_MEDIA = "search_media";
     public static final String NONE = "";
 }

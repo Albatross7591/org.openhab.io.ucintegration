@@ -16,11 +16,8 @@ import java.util.HashMap;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.openhab.io.ucintegration.internal.settings.page.Templates;
-import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
-import org.openhab.io.ucintegration.internal.uc.entity.cover.CoverDeviceClass;
-import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerDeviceClass;
-import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorDeviceClass;
-import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.SwitchDeviceClass;
+import org.openhab.io.ucintegration.internal.uc.entity.EnumWithDescription;
+import org.openhab.io.ucintegration.internal.uc.entity.EnumWithDescriptionAndIcon;
 
 /**
  * item for integration configurator webpage
@@ -35,43 +32,19 @@ public class ItemData {
     String value = "";
     String status = "";
 
-    public ItemData(EntityType entityType, EntityType value) {
+    public ItemData(EnumWithDescription enumList, EnumWithDescription value) {
+        this.value = enumList.toString();
+        this.name = enumList.getDescription();
+        if (value.equals(enumList)) {
+            status = Templates.Values.SELECTED;
+        }
+    }
+
+    public ItemData(EnumWithDescriptionAndIcon entityType, EnumWithDescriptionAndIcon value) {
         this.icon = entityType.getIcon();
-        this.value = entityType.name();
+        this.value = entityType.toString();
         this.name = entityType.getDescription();
         if (value.equals(entityType)) {
-            status = Templates.Values.SELECTED;
-        }
-    }
-
-    public ItemData(CoverDeviceClass deviceclass, CoverDeviceClass value) {
-        this.value = deviceclass.toString();
-        this.name = deviceclass.getDescription();
-        if (value.equals(deviceclass)) {
-            status = Templates.Values.SELECTED;
-        }
-    }
-
-    public ItemData(MediaplayerDeviceClass deviceclass, MediaplayerDeviceClass value) {
-        this.value = deviceclass.toString();
-        this.name = deviceclass.getDescription();
-        if (value.equals(deviceclass)) {
-            status = Templates.Values.SELECTED;
-        }
-    }
-
-    public ItemData(SensorDeviceClass deviceclass, SensorDeviceClass value) {
-        this.value = deviceclass.toString();
-        this.name = deviceclass.getDescription();
-        if (value.equals(deviceclass)) {
-            status = Templates.Values.SELECTED;
-        }
-    }
-
-    public ItemData(SwitchDeviceClass deviceclass, SwitchDeviceClass value) {
-        this.value = deviceclass.toString();
-        this.name = deviceclass.getDescription();
-        if (value.equals(deviceclass)) {
             status = Templates.Values.SELECTED;
         }
     }

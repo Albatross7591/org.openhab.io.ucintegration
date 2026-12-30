@@ -13,20 +13,21 @@
 package org.openhab.io.ucintegration.internal.mapping;
 
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.openhab.core.items.Item;
 import org.openhab.core.items.Metadata;
-import org.openhab.core.items.MetadataKey;
+import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataData;
+import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataFunctions;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataParameterNames;
-import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataTypeNames;
+import org.openhab.io.ucintegration.internal.uc.entity.Entity;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityAttributes;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
+import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 
 /**
@@ -38,11 +39,30 @@ import org.openhab.io.ucintegration.internal.utils.Utils;
 @NonNullByDefault
 public class MappingMetadata {
     private MetadataData metadata = new MetadataData();
-    private Map<String, Object> config = new HashMap<String, Object>();
 
     public MappingMetadata(@Nullable Metadata data) {
         if (Objects.nonNull(data)) {
-            config = data.getConfiguration();
+            metadata = new MetadataData(data);
+        }
+    }
+
+    public MappingMetadata(String idOrName) {
+        Metadata data = MetadataFunctions.getMetadataItemIntegrationData(idOrName);
+        if (Objects.nonNull(data)) {
+            metadata = new MetadataData(data);
+        }
+    }
+
+    public MappingMetadata(Item item) {
+        Metadata data = MetadataFunctions.getMetadataItemIntegrationData(item);
+        if (Objects.nonNull(data)) {
+            metadata = new MetadataData(data);
+        }
+    }
+
+    public MappingMetadata(Entity entity) {
+        Metadata data = MetadataFunctions.getMetadataItemIntegrationData(entity.entityId);
+        if (Objects.nonNull(data)) {
             metadata = new MetadataData(data);
         }
     }
@@ -52,12 +72,16 @@ public class MappingMetadata {
     }
 
     public @Nullable String getConfigSetting(Object key) {
-        Optional<Object> setting = Optional.ofNullable(config.get(key));
+        Optional<Object> setting = Optional.ofNullable(metadata.getConfigSetting(key));
         return setting.isPresent() ? setting.get().toString() : null;
     }
 
     public String getConfigSettingOrDefault(Object key, String defaultSetting) {
-        return Optional.ofNullable(config.get(key)).orElseGet(() -> defaultSetting).toString();
+        return Optional.ofNullable(metadata.getConfigSetting(key)).orElseGet(() -> defaultSetting).toString();
+    }
+
+    public Integer getConfigSettingOrDefault(Object key, Integer defaultSetting) {
+        return Integer.valueOf(getConfigSettingOrDefault(key, defaultSetting.toString()));
     }
 
     public String getDeviceClass() {
@@ -68,7 +92,7 @@ public class MappingMetadata {
         return getConfigSettingOrDefault(MetadataParameterNames.ConfigKeys.NAME, "");
     }
 
-    public MetadataTypeNames getEntityType() {
+    public EntityType getEntityType() {
         return metadata.getEntityType();
     }
 
@@ -102,12 +126,7 @@ public class MappingMetadata {
     }
 
     public Map<String, Object> getEntityConfiguration() {
-        return config.entrySet().stream()
-                .filter(e -> !e.getKey().equals(MetadataParameterNames.ConfigKeys.TYPE)
-                        && !e.getKey().equals(MetadataParameterNames.ConfigKeys.NAME)
-                        && !e.getKey().equals(MetadataParameterNames.ConfigKeys.FEATURES)
-                        && !e.getKey().equals(MetadataParameterNames.ConfigKeys.DEVICE))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        return metadata.getEntityConfiguration();
     }
 
     public void setEntityType(String type) {
@@ -135,51 +154,59 @@ public class MappingMetadata {
     }
 
     public Boolean isEntity() {
-        return (!MetadataTypeNames.parse(metadata.value).equals(MetadataTypeNames.NONE));
+        return (!EntityType.parse(metadata.value).equals(EntityType.OTHER));
     }
 
     public Boolean isButtonEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.BUTTON);
+        return metadata.getEntityType().equals(EntityType.BUTTON);
     }
 
     public Boolean isClimateEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.CLIMATE);
+        return metadata.getEntityType().equals(EntityType.CLIMATE);
     }
 
     public Boolean isCoverEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.COVER);
+        return metadata.getEntityType().equals(EntityType.COVER);
     }
 
     public Boolean isIrEmitterEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.IR_EMITTER);
+        return metadata.getEntityType().equals(EntityType.IR_EMITTER);
     }
 
     public Boolean isLightEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.LIGHT);
+        return metadata.getEntityType().equals(EntityType.LIGHT);
     }
 
     public Boolean isMediaplayerEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.MEDIAPLAYER);
+        return metadata.getEntityType().equals(EntityType.MEDIA_PLAYER);
+    }
+
+    public Boolean isNumberEntity() {
+        return metadata.getEntityType().equals(EntityType.NUMBER);
     }
 
     public Boolean isRemoteEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.REMOTE);
+        return metadata.getEntityType().equals(EntityType.REMOTE);
     }
 
     public Boolean isSelectEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.SELECT);
+        return metadata.getEntityType().equals(EntityType.SELECT);
     }
 
     public Boolean isSensorEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.SENSOR);
+        return metadata.getEntityType().equals(EntityType.SENSOR);
     }
 
     public Boolean isSwitchEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.SWITCH);
+        return metadata.getEntityType().equals(EntityType.SWITCH);
     }
 
     public Boolean isVoiceAssistantEntity() {
-        return metadata.getEntityType().equals(MetadataTypeNames.VOICE_ASSISTANT);
+        return metadata.getEntityType().equals(EntityType.VOICE_ASSISTANT);
+    }
+
+    public Boolean isWebviewEntity() {
+        return metadata.getEntityType().equals(EntityType.WEBVIEW);
     }
 
     public Boolean hasMetadata() {
@@ -195,7 +222,7 @@ public class MappingMetadata {
     }
 
     public Boolean hasConfigSetting(Object key) {
-        return config.containsKey(key);
+        return metadata.hasConfigSetting(key);
     }
 
     public Boolean hasConfigSettings() {
@@ -220,42 +247,5 @@ public class MappingMetadata {
 
     public Boolean hasFeatures() {
         return (!getEntityFeatures().isEmpty());
-    }
-
-    public class MetadataData {
-        private Metadata metadata;
-
-        public String key = "";
-        public String namespace = "";
-        public String value = "";
-        public String[] values = new String[0];
-
-        public MetadataData() {
-            metadata = new Metadata(new MetadataKey("empty", "empty"), value, config);
-        }
-
-        public MetadataData(Metadata metadata) {
-            this.metadata = metadata;
-            namespace = metadata.getUID().getNamespace();
-            key = metadata.getUID().getAsString();
-            values = metadata.getValue().split(",");
-            value = values[0];
-        }
-
-        public Metadata getMetadata() {
-            return metadata;
-        }
-
-        public MetadataTypeNames getEntityType() {
-            if (value.equals(MetadataParameterNames.Values.GROUP)
-                    || value.equals(MetadataParameterNames.Values.MEMBER)) {
-                return MetadataTypeNames.parse(getConfigSetting(MetadataParameterNames.ConfigKeys.TYPE));
-            } else if (value.equals(MetadataParameterNames.Values.ERROR)
-                    || value.equals(MetadataParameterNames.Values.EXCLUDE)) {
-                return MetadataTypeNames.NONE;
-            } else {
-                return MetadataTypeNames.parse(value);
-            }
-        }
     }
 }

@@ -13,8 +13,10 @@
 package org.openhab.io.ucintegration.internal.mapping;
 
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.VOICE_ASSISTANT_TYPE;
+import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.WEBVIEW_TYPE;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
@@ -47,6 +49,7 @@ import org.openhab.io.ucintegration.internal.openhab.item.ItemState;
 import org.openhab.io.ucintegration.internal.openhab.item.ItemTags;
 import org.openhab.io.ucintegration.internal.uc.entity.Entity;
 import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistant;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.Webview;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,6 +108,11 @@ public class MappingItem {
         itemState = new ItemState(optionalItem);
     }
 
+    public MappingItem(Webview webview) {
+        optionalItem = Optional.of(new ItemBase(webview));
+        itemState = new ItemState(optionalItem);
+    }
+
     public Item getItem() {
         return optionalItem.isPresent() ? optionalItem.get() : new ItemBase();
     }
@@ -135,13 +143,21 @@ public class MappingItem {
         return command;
     }
 
-    public String[] getItemCommands() {
+    public List<String> getItemCommands() {
         if (optionalItem.isEmpty() || Objects.isNull(optionalItem.get().getCommandDescription())) {
-            return new String[0];
+            return List.of();
         }
         return ItemFunctions.getItemCommands(optionalItem.get()).entrySet().stream().map(Entry::getValue).sorted()
-                .collect(Collectors.toSet()).toArray(new String[0]);
+                .toList();
     }
+    // 20260324 backup of old code
+    // public String[] getItemCommands() {
+    // if (optionalItem.isEmpty() || Objects.isNull(optionalItem.get().getCommandDescription())) {
+    // return new String[0];
+    // }
+    // return ItemFunctions.getItemCommands(optionalItem.get()).entrySet().stream().map(Entry::getValue).sorted()
+    // .collect(Collectors.toSet()).toArray(new String[0]);
+    // }
 
     public String[] getItemStates() {
         if (optionalItem.isEmpty() || Objects.isNull(optionalItem.get().getStateDescription())) {
@@ -242,16 +258,20 @@ public class MappingItem {
         return optionalItem.isPresent() ? optionalItem.get().getType().equals(VOICE_ASSISTANT_TYPE) : false;
     }
 
+    public Boolean isWebviewItem() {
+        return optionalItem.isPresent() ? optionalItem.get().getType().equals(WEBVIEW_TYPE) : false;
+    }
+
     public Boolean hasItemCommand(String command) {
         return ItemFunctions.getItemCommands(optionalItem.get()).containsValue(command);
     }
 
-    @SuppressWarnings("null")
     public Boolean hasItemCommands() {
-        if (optionalItem.isEmpty() || Objects.isNull(optionalItem.get().getCommandDescription())) {
+        if (optionalItem.isEmpty()) {
             return false;
+        } else {
+            return ItemFunctions.hasItemCommands(optionalItem.get());
         }
-        return (!optionalItem.get().getCommandDescription().getCommandOptions().isEmpty());
     }
 
     public Boolean hasItemState(String state) {
@@ -278,6 +298,7 @@ public class MappingItem {
         if (optionalItem.isPresent()) {
             oldState = optionalItem.get().getState();
             timer.cancel(); // stop old timer
+            timer = new Timer();
             timer.schedule(new UpdateState(), SCHEDULE_PERIOD, SCHEDULE_PERIOD);
         }
     }

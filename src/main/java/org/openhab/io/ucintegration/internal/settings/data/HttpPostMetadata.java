@@ -14,6 +14,7 @@ package org.openhab.io.ucintegration.internal.settings.data;
 
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.ITEM_TREE;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -26,9 +27,9 @@ import org.openhab.core.items.Metadata;
 import org.openhab.core.items.MetadataKey;
 import org.openhab.io.ucintegration.internal.config.ConfigStore;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataParameterNames;
-import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataTypeNames;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataValues;
 import org.openhab.io.ucintegration.internal.settings.page.Templates;
+import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
 
 /**
  * metadata posted by integration configurator webpage
@@ -48,18 +49,21 @@ public class HttpPostMetadata {
         itemId = Objects.requireNonNullElse(request.getParameter(HttpPostParameters.ITEM_ID), "");
         final String configtype = Objects.requireNonNullElse(request.getParameter(HttpPostParameters.CONFIG_TYPE), "");
         final String customName = Objects.requireNonNullElse(request.getParameter(HttpPostParameters.CUSTOM_NAME), "");
-        final String entityType = Objects.requireNonNullElse(request.getParameter(HttpPostParameters.ENTITY_TYPE_ID),
-                "");
+        final EntityType entityType = EntityType
+                .parse(Objects.requireNonNullElse(request.getParameter(HttpPostParameters.ENTITY_TYPE_ID), ""));
         final String deviceClass = Objects.requireNonNullElse(request.getParameter(HttpPostParameters.DEVICE_CLASS_ID),
                 "");
+        final String mediaClass = Objects.requireNonNullElse(request.getParameter(HttpPostParameters.MEDIA_CLASS_ID),
+                "");
         final String[] features = request.getParameterValues(HttpPostParameters.FEATURE);
+        final String[] selectedOptions = request.getParameterValues(HttpPostParameters.SELECTED_OPTION);
 
         value = MetadataParameterNames.Values.ERROR;
         switch (MetadataValues.parse(configtype)) {
             case MetadataValues.GROUP:
-                if (!MetadataTypeNames.parse(entityType).equals(MetadataTypeNames.NONE)) {
+                if (!entityType.equals(EntityType.OTHER)) {
                     value = MetadataParameterNames.Values.GROUP;
-                    config.put(MetadataParameterNames.ConfigKeys.TYPE, MetadataTypeNames.parse(entityType));
+                    config.put(MetadataParameterNames.ConfigKeys.TYPE, entityType);
                 }
                 break;
             case MetadataValues.MEMBER:
@@ -69,8 +73,8 @@ public class HttpPostMetadata {
                 value = MetadataParameterNames.Values.EXCLUDE;
                 break;
             case MetadataValues.NONE:
-                if (!MetadataTypeNames.parse(entityType).equals(MetadataTypeNames.NONE)) {
-                    value = MetadataTypeNames.parse(entityType).toString();
+                if (!entityType.equals(EntityType.OTHER)) {
+                    value = entityType.toString();
                 }
                 break;
             default:
@@ -82,8 +86,15 @@ public class HttpPostMetadata {
         if (!deviceClass.isEmpty()) {
             config.put(MetadataParameterNames.ConfigKeys.DEVICE, deviceClass);
         }
+        if (!mediaClass.isEmpty()) {
+            config.put(MetadataParameterNames.ConfigKeys.MEDIA_CLASS, mediaClass);
+        }
         if (Objects.nonNull(features)) {
             config.put(MetadataParameterNames.ConfigKeys.FEATURES, String.join(",", features));
+        }
+        if (Objects.nonNull(selectedOptions)
+                && !Arrays.asList(selectedOptions).contains(Templates.Texts.SELECT_OPTIONS_ALL)) {
+            config.put(MetadataParameterNames.ConfigKeys.SELECTED_OPTIONS, String.join(",", selectedOptions));
         }
 
         config.putAll(request.getParameterMap().entrySet().stream()

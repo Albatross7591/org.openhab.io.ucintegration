@@ -21,13 +21,13 @@ import org.openhab.io.ucintegration.internal.setup.SetupPages;
 import org.openhab.io.ucintegration.internal.setup.dto.SetupAction.SetupEventType;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityCommands;
 import org.openhab.io.ucintegration.internal.uc.message.dto.AvailableEntitiesFilterData;
-import org.openhab.io.ucintegration.internal.uc.message.dto.DeviceState.DeviceStates;
 import org.openhab.io.ucintegration.internal.uc.message.dto.EntityCommand;
 import org.openhab.io.ucintegration.internal.uc.message.dto.EntityCommandBase;
 import org.openhab.io.ucintegration.internal.uc.message.dto.EntityCommandVoiceStart;
 import org.openhab.io.ucintegration.internal.uc.message.event.AssistantEventEvent;
 import org.openhab.io.ucintegration.internal.uc.message.event.DriverSetupChange;
 import org.openhab.io.ucintegration.internal.uc.message.event.EntityStateChangeEvent;
+import org.openhab.io.ucintegration.internal.uc.message.request.BrowseMediaRequest;
 import org.openhab.io.ucintegration.internal.uc.message.request.EntityCommandRequest;
 import org.openhab.io.ucintegration.internal.uc.message.request.EntityCommandRequestBase;
 import org.openhab.io.ucintegration.internal.uc.message.request.EntityCommandRequestVoiceStart;
@@ -39,14 +39,17 @@ import org.openhab.io.ucintegration.internal.uc.message.request.GetDriverVersion
 import org.openhab.io.ucintegration.internal.uc.message.request.GetEntityStatesRequest;
 import org.openhab.io.ucintegration.internal.uc.message.request.RequestBase;
 import org.openhab.io.ucintegration.internal.uc.message.request.RequestMessage;
+import org.openhab.io.ucintegration.internal.uc.message.request.SearchMediaRequest;
 import org.openhab.io.ucintegration.internal.uc.message.request.SetupDriverRequest;
 import org.openhab.io.ucintegration.internal.uc.message.request.SubscribeEventsRequest;
 import org.openhab.io.ucintegration.internal.uc.message.response.AvailableEntitiesResponse;
+import org.openhab.io.ucintegration.internal.uc.message.response.BrowseMediaResponse;
 import org.openhab.io.ucintegration.internal.uc.message.response.DeviceStateResponse;
 import org.openhab.io.ucintegration.internal.uc.message.response.DriverMetadataResponse;
 import org.openhab.io.ucintegration.internal.uc.message.response.DriverVersionResponse;
 import org.openhab.io.ucintegration.internal.uc.message.response.EntityStatesResponse;
 import org.openhab.io.ucintegration.internal.uc.message.response.ResultResponse;
+import org.openhab.io.ucintegration.internal.uc.message.response.SearchMediaResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,6 +66,15 @@ public class RequestHandler {
         final RequestBase request = new RequestBase(messageJson);
 
         switch (request.msg) {
+            case RequestMessage.BROWSE_MEDIA:
+                BrowseMediaResponse browseMediaResponse = new BrowseMediaResponse(new BrowseMediaRequest(messageJson));
+                remote.sendMessage(browseMediaResponse.toJson());
+                break;
+            case RequestMessage.SEARCH_MEDIA:
+                final SearchMediaResponse searchMediaResponse = new SearchMediaResponse(
+                        new SearchMediaRequest(messageJson));
+                remote.sendMessage(searchMediaResponse.toJson());
+                break;
             case RequestMessage.ENTITY_COMMAND:
                 final EntityCommandRequestBase entityCommandRequest = new EntityCommandRequestBase(messageJson);
                 final ResultResponse commandResultResponse = new ResultResponse(entityCommandRequest);
@@ -93,7 +105,10 @@ public class RequestHandler {
                         : Optional.empty();
 
                 if (data.isEmpty() || filter.isEmpty()) {
+                    // provide list with entities without (specs) or with (home assistant) attributes ???
                     availableEntitiesResponse.msgData.availableEntities.addAll(MappingRegistry.getEntities());
+                    // availableEntitiesResponse.msgData.availableEntities
+                    // .addAll(MappingRegistry.getEntitiesWithAttributes());
                 } else {
                     final Optional<String> deviceId = Optional.ofNullable(filter.get().deviceId);
                     final Optional<String> entityType = Optional.ofNullable(filter.get().entityType);
@@ -110,9 +125,8 @@ public class RequestHandler {
                 remote.sendMessage(driverMetadataResponse.toJson());
                 break;
             case RequestMessage.GET_DEVICE_STATE:
-                final GetDeviceStateRequest getDeviceStateRequest = new GetDeviceStateRequest(messageJson);
-                final DeviceStateResponse deviceStateResponse = new DeviceStateResponse(getDeviceStateRequest,
-                        DeviceStates.CONNECTED);
+                final DeviceStateResponse deviceStateResponse = new DeviceStateResponse(
+                        new GetDeviceStateRequest(messageJson));
                 remote.sendMessage(deviceStateResponse.toJson());
                 break;
             case RequestMessage.GET_ENTITY_STATES:
@@ -149,8 +163,8 @@ public class RequestHandler {
                 remote.sendMessage(setupStop.toJson());
                 break;
             case RequestMessage.GET_DRIVER_VERSION:
-                final GetDriverVersionRequest getDriverVersionRequest = new GetDriverVersionRequest(messageJson);
-                final DriverVersionResponse driverVersionResponse = new DriverVersionResponse(getDriverVersionRequest);
+                final DriverVersionResponse driverVersionResponse = new DriverVersionResponse(
+                        new GetDriverVersionRequest(messageJson));
                 remote.sendMessage(driverVersionResponse.toJson());
                 break;
             default:

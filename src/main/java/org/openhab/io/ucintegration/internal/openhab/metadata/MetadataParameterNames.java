@@ -13,6 +13,8 @@
 package org.openhab.io.ucintegration.internal.openhab.metadata;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants;
+import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
 
 /**
  * The {@link UcIntegrationServiceConstants} class defines common constants, which are
@@ -38,6 +40,7 @@ public class MetadataParameterNames {
         public final static String TYPE = MetadataConfigKeys.TYPE.toString();
         public final static String NAME = MetadataConfigKeys.NAME.toString();
         public final static String FEATURES = MetadataConfigKeys.FEATURES.toString();
+        public final static String SELECTED_OPTIONS = MetadataConfigKeys.SELECTED_OPTIONS.toString();
         public final static String DEVICE = MetadataConfigKeys.DEVICE_CLASS.toString();
         public final static String OPTION_COMMAND = MetadataConfigKeys.COMMAND.toString();
         public final static String OPTION_COMMANDS = MetadataConfigKeys.COMMANDS.toString();
@@ -47,18 +50,23 @@ public class MetadataParameterNames {
         public final static String OPEN_VALUE = MetadataConfigKeys.OPEN_VALUE.toString();
         public final static String CLOSE_VALUE = MetadataConfigKeys.CLOSE_VALUE.toString();
         public final static String OPTIONS = MetadataConfigKeys.OPTIONS.toString();
+        public final static String MEDIA_CLASS = MetadataConfigKeys.MEDIA_CLASS.toString();
+        public final static String MEDIA_TYPE = MetadataConfigKeys.MEDIA_TYPE.toString();
     }
 
     public class TypeNames {
-        public final static String BUTTON = MetadataTypeNames.BUTTON.toString();
-        public final static String CLIMATE = MetadataTypeNames.CLIMATE.toString();
-        public final static String COVER = MetadataTypeNames.COVER.toString();
-        public final static String IR_EMITTER = MetadataTypeNames.IR_EMITTER.toString();
-        public final static String LIGHT = MetadataTypeNames.LIGHT.toString();
-        public final static String MEDIAPLAYER = MetadataTypeNames.MEDIAPLAYER.toString();
-        public final static String REMOTE = MetadataTypeNames.REMOTE.toString();
-        public final static String SELECT = MetadataTypeNames.SELECT.toString();
-        public final static String SENSOR = MetadataTypeNames.SENSOR.toString();
-        public final static String SWITCH = MetadataTypeNames.SWITCH.toString();
+        public final static String BUTTON = EntityType.BUTTON.toString();
+        public final static String CLIMATE = EntityType.CLIMATE.toString();
+        public final static String COVER = EntityType.COVER.toString();
+        public final static String IR_EMITTER = EntityType.IR_EMITTER.toString();
+        public final static String LIGHT = EntityType.LIGHT.toString();
+        public final static String MEDIAPLAYER = EntityType.MEDIA_PLAYER.toString();
+        public final static String NUMBER = EntityType.NUMBER.toString();
+        public final static String REMOTE = EntityType.REMOTE.toString();
+        public final static String SELECT = EntityType.SELECT.toString();
+        public final static String SENSOR = EntityType.SENSOR.toString();
+        public final static String SWITCH = EntityType.SWITCH.toString();
+        public final static String VOICE_ASSISTANT = EntityType.VOICE_ASSISTANT.toString();
+        public final static String WEBVIEW = EntityType.WEBVIEW.toString();
     }
 }

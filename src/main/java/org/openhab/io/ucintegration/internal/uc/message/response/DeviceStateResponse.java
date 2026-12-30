@@ -35,12 +35,7 @@ public class DeviceStateResponse extends ResponseBase {
     public DeviceStateResponse(GetDeviceStateRequest request) {
         this();
         reqId = request.id;
-    }
-
-    public DeviceStateResponse(GetDeviceStateRequest request, DeviceStates state) {
-        this();
-        reqId = request.id;
-        msgData.state = state;
+        msgData.state = DeviceStates.CONNECTED;
     }
 
     public String cat = "DEVICE";

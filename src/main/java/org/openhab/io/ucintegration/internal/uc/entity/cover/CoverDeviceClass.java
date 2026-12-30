@@ -15,6 +15,7 @@ package org.openhab.io.ucintegration.internal.uc.entity.cover;
 import java.util.Objects;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
+import org.openhab.io.ucintegration.internal.uc.entity.EnumWithDescription;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 
 /**
@@ -23,7 +24,7 @@ import org.openhab.io.ucintegration.internal.utils.Utils;
  * @author Marijn Clarijs - Initial contribution
  */
 @NonNullByDefault
-public enum CoverDeviceClass {
+public enum CoverDeviceClass implements EnumWithDescription {
     BLIND("blind", "Window blinds or shutters"),
     CURTAIN("curtain", "Window curtain or drapes"),
     GARAGE("garage", "Garage door"),

@@ -12,6 +12,9 @@
  */
 package org.openhab.io.ucintegration.internal.settings.page;
 
+import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.WEBVIEW_ID;
+
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -24,8 +27,10 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.openhab.core.items.Item;
 import org.openhab.io.ucintegration.internal.mapping.MappingData;
 import org.openhab.io.ucintegration.internal.openhab.item.ItemFunctions;
+import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataConfigKeys;
 import org.openhab.io.ucintegration.internal.remote.RemoteFactory;
 import org.openhab.io.ucintegration.internal.remote.RemoteHandler;
+import org.openhab.io.ucintegration.internal.settings.controls.Dropdown;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
 import org.openhab.io.ucintegration.internal.uc.entity.button.ButtonConfig;
@@ -36,12 +41,17 @@ import org.openhab.io.ucintegration.internal.uc.entity.iremitter.IrEmitterOption
 import org.openhab.io.ucintegration.internal.uc.entity.light.LightOption;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerConfig;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerOption;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberDisplayMode;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberOption;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteConfig;
 import org.openhab.io.ucintegration.internal.uc.entity.select.Select;
 import org.openhab.io.ucintegration.internal.uc.entity.select.SelectConfig;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.Sensor;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorOption;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.AuthenticationMethod;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.WebviewOption;
+import org.openhab.io.ucintegration.internal.utils.Utils;
 
 /**
  * build sections for the integration configurator webpage
@@ -133,12 +143,24 @@ public class Sections {
                 properties.put(MediaplayerOption.SIMPLE_COMMANDS,
                         getSetting(entityConfig, MediaplayerOption.SIMPLE_COMMANDS));
                 return Builder.buildPagePart(Templates.METADATA_OPTIONS_MEDIAPLAYER, configValues, properties);
+            case EntityType.NUMBER:
+                properties.put(NumberOption.MIN, getSetting(entityConfig, NumberOption.MIN));
+                properties.put(NumberOption.MAX, getSetting(entityConfig, NumberOption.MAX));
+                properties.put(NumberOption.STEP, getSetting(entityConfig, NumberOption.STEP));
+                properties.put(NumberOption.DECIMALS, getSetting(entityConfig, NumberOption.DECIMALS));
+                properties.put(NumberOption.UNIT, getSetting(entityConfig, NumberOption.UNIT));
+                properties.put(Templates.Controls.CONTROL_DROPDOWN_DISPLAY_MODE,
+                        Dropdown.buildDisplayModeNumberDropdown(
+                                NumberDisplayMode.parse(getSetting(entityConfig, NumberOption.DISPLAY_MODE))));
+                properties.put(NumberOption.READABLE, getSetting(entityConfig, NumberOption.READABLE));
+                properties.put(Templates.Visible.ENTITY_TYPE_NUMBER, Templates.Values.SHOWN);
+                return Builder.buildPagePart(Templates.METADATA_OPTIONS_NUMBER, configValues, properties);
             case EntityType.REMOTE:
                 properties.put(RemoteConfig.COMMANDS, getSetting(entityConfig, RemoteConfig.COMMANDS));
                 properties.put(RemoteConfig.COMMAND_PREFIX, getSetting(entityConfig, RemoteConfig.COMMAND_PREFIX));
 
                 if (mappingData.mappedMetadata().hasFeature(EntityFeatures.SEND_CMD)) {
-                    if (mappingData.mappedItem().getItemCommands().length == 0) {
+                    if (mappingData.mappedItem().getItemCommands().isEmpty()) {
                         properties.put(Templates.Visible.OPTIONS_COMMANDS, Templates.Values.SHOWN);
                     }
                 }
@@ -177,6 +199,88 @@ public class Sections {
             case EntityType.VOICE_ASSISTANT:
                 // no config options for Voice Assistants
                 return "";
+            case EntityType.WEBVIEW:
+                if (mappingData.mappedEntity().getId().equals(WEBVIEW_ID)) {
+                    properties.put(Templates.Visible.OPTIONS_WEBVIEW, Templates.Values.HIDDEN);
+                } else {
+                    properties.put(Templates.Visible.OPTIONS_WEBVIEW, Templates.Values.SHOWN);
+                }
+
+                properties.put(WebviewOption.URL, getSetting(entityConfig, WebviewOption.URL));
+                properties.put(WebviewOption.Authentication.METHOD,
+                        getSetting(entityConfig, WebviewOption.Authentication.METHOD));
+
+                properties.put(WebviewOption.Tls.CERTIFICATE_SHA256,
+                        getSetting(entityConfig, WebviewOption.Tls.CERTIFICATE_SHA256));
+                properties.put(WebviewOption.Tls.ALLOW_INVALID_CERTIFICATE,
+                        getSetting(entityConfig, WebviewOption.Tls.ALLOW_INVALID_CERTIFICATE));
+                properties.put(WebviewOption.ZOOM, getSetting(entityConfig, WebviewOption.ZOOM));
+                properties.put(WebviewOption.BACKGROUND_COLOR,
+                        getSetting(entityConfig, WebviewOption.BACKGROUND_COLOR));
+                properties.put(WebviewOption.USER_AGENT, getSetting(entityConfig, WebviewOption.USER_AGENT));
+                properties.put(WebviewOption.SHOW_NAVIGATION, getSetting(entityConfig, WebviewOption.SHOW_NAVIGATION));
+                properties.put(WebviewOption.RELOAD_INTERVAL, getSetting(entityConfig, WebviewOption.RELOAD_INTERVAL));
+                properties.put(WebviewOption.DEVICE_API, getSetting(entityConfig, WebviewOption.DEVICE_API));
+
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_URL, Templates.Values.SHOWN);
+                switch (AuthenticationMethod.parse(getSetting(entityConfig, WebviewOption.Authentication.METHOD))) {
+                    case AuthenticationMethod.NONE:
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_USERNAME, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_PASSWORD, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_TOKEN, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_NAME, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_VALUE, Templates.Values.HIDDEN);
+                        properties.put("authentication_method_none", Templates.Values.CHECKED);
+                        break;
+                    case AuthenticationMethod.BASIC:
+                        properties.put("authentication_method_basic", Templates.Values.CHECKED);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_USERNAME, Templates.Values.SHOWN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_PASSWORD, Templates.Values.SHOWN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_TOKEN, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_NAME, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_VALUE, Templates.Values.HIDDEN);
+                        properties.put(WebviewOption.Authentication.USERNAME,
+                                getSetting(entityConfig, WebviewOption.Authentication.USERNAME));
+                        properties.put(WebviewOption.Authentication.PASSWORD,
+                                getSetting(entityConfig, WebviewOption.Authentication.PASSWORD));
+                        break;
+                    case AuthenticationMethod.BEARER:
+                        properties.put("authentication_method_bearer", Templates.Values.CHECKED);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_USERNAME, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_PASSWORD, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_TOKEN, Templates.Values.SHOWN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_NAME, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_VALUE, Templates.Values.HIDDEN);
+                        properties.put(WebviewOption.Authentication.TOKEN,
+                                getSetting(entityConfig, WebviewOption.Authentication.TOKEN));
+                        break;
+                    case AuthenticationMethod.HEADER:
+                        properties.put("authentication_method_header", Templates.Values.CHECKED);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_USERNAME, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_PASSWORD, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_TOKEN, Templates.Values.HIDDEN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_NAME, Templates.Values.SHOWN);
+                        properties.put(Templates.Visible.OPTIONS_WEBVIEW_HEADER_VALUE, Templates.Values.SHOWN);
+                        properties.put(WebviewOption.Authentication.HEADER_NAME,
+                                getSetting(entityConfig, WebviewOption.Authentication.HEADER_NAME));
+                        properties.put(WebviewOption.Authentication.HEADER_VALUE,
+                                getSetting(entityConfig, WebviewOption.Authentication.HEADER_VALUE));
+                        break;
+                    default:
+                        break;
+                }
+
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_CERTIFICATE_SHA256, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_ALLOW_INVALID_CERTIFICATE, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_ZOOM, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_BACKGROUND_COLOR, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_USER_AGENT, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_SHOW_NAVIGATION, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_RELOAD_INTERVAL, Templates.Values.SHOWN);
+                properties.put(Templates.Visible.OPTIONS_WEBVIEW_DEVICE_API, Templates.Values.SHOWN);
+
+                return Builder.buildPagePart(Templates.METADATA_OPTIONS_WEBVIEW, configValues, properties);
+
             default:
                 if (mappingData.mappedMetadata().isMember()) {
                     for (MappingData parent : mappingData.getMappingDataParents()) {
@@ -241,8 +345,31 @@ public class Sections {
                                         getSetting(entityConfig, MediaplayerConfig.COMMANDS));
                                 properties.put(MediaplayerConfig.COMMAND_PREFIX,
                                         getSetting(entityConfig, MediaplayerConfig.COMMAND_PREFIX));
+                                if (mappingData.mappedMetadata().hasFeature(EntityFeatures.BROWSE_MEDIA)
+                                        || mappingData.mappedMetadata().hasFeature(EntityFeatures.PLAY_MEDIA)
+                                        || mappingData.mappedMetadata().hasFeature(EntityFeatures.SEARCH_MEDIA)) {
+                                    properties.put(Templates.Controls.CONTROL_DROPDOWN_MEDIA_CLASS,
+                                            Dropdown.buildMediaClassMediaplayerDropdown(
+                                                    org.openhab.io.ucintegration.internal.openhab.media.MediaClasses
+                                                            .parse(getSetting(entityConfig,
+                                                                    MediaplayerConfig.MEDIA_CLASS))));
+                                    properties.put(Templates.Visible.OPTIONS_MEDIA_CLASS, Templates.Values.SHOWN);
+                                }
                                 properties.put(Templates.Visible.ENTITY_TYPE_MEDIAPLAYER, Templates.Values.SHOWN);
                                 break;
+                            case EntityType.NUMBER:
+                                // Advanced config for Number Entity not supported (yet)?
+                                properties.put(NumberOption.MIN, getSetting(entityConfig, NumberOption.MIN));
+                                properties.put(NumberOption.MAX, getSetting(entityConfig, NumberOption.MAX));
+                                properties.put(NumberOption.STEP, getSetting(entityConfig, NumberOption.STEP));
+                                properties.put(NumberOption.DECIMALS, getSetting(entityConfig, NumberOption.DECIMALS));
+                                properties.put(NumberOption.UNIT, getSetting(entityConfig, NumberOption.UNIT));
+                                properties.put(Templates.Controls.CONTROL_DROPDOWN_DISPLAY_MODE,
+                                        Dropdown.buildDisplayModeNumberDropdown(NumberDisplayMode
+                                                .parse(getSetting(entityConfig, NumberOption.DISPLAY_MODE))));
+                                properties.put(NumberOption.READABLE, getSetting(entityConfig, NumberOption.READABLE));
+                                properties.put(Templates.Visible.ENTITY_TYPE_NUMBER, Templates.Values.SHOWN);
+
                             case EntityType.REMOTE:
                                 properties.put(Templates.Visible.ENTITY_TYPE_REMOTE, Templates.Values.SHOWN);
                                 properties.put(RemoteConfig.COMMANDS, getSetting(entityConfig, RemoteConfig.COMMANDS));
@@ -257,13 +384,15 @@ public class Sections {
                                 break;
                             case EntityType.VOICE_ASSISTANT:
                                 break;
+                            case EntityType.WEBVIEW:
+                                break;
                             default:
                                 break;
                         }
                     }
                 }
                 if (mappingData.mappedMetadata().hasFeature(EntityFeatures.SEND_CMD)) {
-                    if (mappingData.mappedItem().getItemCommands().length == 0) {
+                    if (mappingData.mappedItem().getItemCommands().isEmpty()) {
                         properties.put(Templates.Visible.OPTIONS_COMMANDS, Templates.Values.SHOWN);
                         properties.put(Templates.Visible.OPTIONS_COMMAND_PREFIX, Templates.Values.SHOWN);
                     } else {
@@ -379,15 +508,33 @@ public class Sections {
     }
 
     private static final String buildOptionsList(MappingData mappingData) {
-        return buildOptionsList(((Select) mappingData.mappedEntity().getEntity()).getOptions());
-    }
+        Map<String, String> optionsProperties = new HashMap<>();
+        optionsProperties.put(Templates.Tags.ID, "select_all_options");
+        optionsProperties.put(Templates.Tags.NAME, Templates.Texts.SELECT_OPTIONS_ALL);
 
-    private static final String buildOptionsList(List<String> listOptions) {
-        String options = "";
+        List<String> selectedOptions = new ArrayList<>();
+        if (mappingData.mappedMetadata().hasConfigSetting(MetadataConfigKeys.SELECTED_OPTIONS)) {
+            selectedOptions = Utils.stringToList(
+                    mappingData.mappedMetadata().getConfigSettingOrDefault(MetadataConfigKeys.SELECTED_OPTIONS, ""),
+                    ",");
+            if (selectedOptions.isEmpty()) {
+                optionsProperties.put(Templates.Tags.VALUE, Templates.Values.CHECKED);
+            }
+        } else {
+            optionsProperties.put(Templates.Tags.VALUE, Templates.Values.CHECKED);
+        }
+
+        String options = Builder.buildPagePart(Templates.METADATA_OPTION, optionsProperties);
+
+        List<String> listOptions = ((Select) mappingData.mappedEntity().getEntity()).getOptions();
         listOptions.sort(Comparator.naturalOrder());
         for (String option : listOptions) {
-            Map<String, String> optionsProperties = new HashMap<>();
+            optionsProperties = new HashMap<>();
+            optionsProperties.put(Templates.Tags.ID, Utils.removeSpecialCharacters(option.toLowerCase()));
             optionsProperties.put(Templates.Tags.NAME, option);
+            if (selectedOptions.contains(option)) {
+                optionsProperties.put(Templates.Tags.VALUE, Templates.Values.CHECKED);
+            }
             options += Builder.buildPagePart(Templates.METADATA_OPTION, optionsProperties);
         }
         return options;

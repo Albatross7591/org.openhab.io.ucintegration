@@ -1,0 +1,68 @@
+<div class="section options ~{optionswebviewVisible}">
+    <div class="metadatatitle">Authentication</div>
+    <div class="metadataconfigitem">
+        <div class="metadatalabel">Type</div>
+        <div class="metadatavalue option"><input type="radio" id=none name=method value="NONE" ~{authentication_method_none}>None</div>
+        <div class="metadatavalue option"><input type="radio" id=basic name=method value="BASIC" ~{authentication_method_basic}>Basic</div>
+        <div class="metadatavalue option"><input type="radio" id=bearer name=method value="BEARER" ~{authentication_method_bearer}>Bearer</div>
+        <div class="metadatavalue option"><input type="radio" id=header name=method value="HEADER" ~{authentication_method_header}>Header</div>
+    </div>
+
+    <div class="metadataconfigitem ~{optionswebviewusernameVisible}">
+        <div class="metadatalabel">Username</div>
+        <div class="metadatavalue text"><input type="text" id=username name=username value="~{username}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewpasswordVisible}">
+        <div class="metadatalabel">Password</div>
+        <div class="metadatavalue text"><input type="password" id=password name=password value="~{password}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewtokenVisible}">
+        <div class="metadatalabel">Token<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Token, sent as Authorization: Bearer <token>. At most 4096 characters">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=token name=token value="~{token}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewheadernameVisible}">
+        <div class="metadatalabel">Header name<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Name of the HTTP request header, e.g. X-API-Key">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=header_name name=header_name value="~{header_name}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewheadervalueVisible}">
+        <div class="metadatalabel">Header value<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Value of the HTTP request header, e.g. an API key. At most 4096 characters">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=header_value name=header_value value="~{header_value}"></div>
+    </div>
+
+    <div class="metadatatitle">Tls</div>
+    <div class="metadataconfigitem ~{optionswebviewcertificatesha256Visible}">
+        <div class="metadatalabel">Certificate SHA256<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="SHA-256 fingerprint of the expected server certificate: 64 hexadecimal digits">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=certificate_sha256 name=certificate_sha256 value="~{certificate_sha256}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewallowinvalidcertificateVisible}">
+        <div class="metadatalabel">Allow invalid certificate<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Accept any invalid certificate of the host. Only used if certificate_sha256 is not set">info_circle_fill</i></div></div>
+        <div class="metadatavalue toggle" onclick="this.children.invert.checked = !this.children.invert.checked;toggleClick(this)"><input type="checkbox" id=allow_invalid_certificate name=allow_invalid_certificate value="true" ~{allow_invalid_certificate}><span class="toggle-icon"></span></div>
+    </div>
+
+    <div class="metadatatitle">Other</div>
+    <div class="metadataconfigitem ~{optionswebviewzoomVisible}">
+        <div class="metadatalabel">Zoom<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Page zoom in percent: 25..400. The page is laid out for the zoomed size, e.g. 60 to show a dashboard made for tablets">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=zoom name=zoom value="~{zoom}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewbackgroundcolorVisible}">
+        <div class="metadatalabel">Background color<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Background color while the page is loading and behind transparent pages, as #RRGGBB. If not set, white #FFFFFF is used">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=background_color name=background_color value="~{background_color}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewuseragentVisible}">
+        <div class="metadatalabel">User agent<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="default: the user agent of the Remote, which identifies the Remote and its firmware version. mobile or desktop: the user agent of a common mobile or desktop browser, e.g. to get the mobile or the desktop layout of a page. Any other value: a custom user agent string, at most 256 visible ASCII characters and spaces">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=user_agent name=user_agent value="~{user_agent}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewshownavigationVisible}">
+        <div class="metadatalabel">Show navigation<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Show back, forward, reload and close controls in the fullscreen web view. Not shown in a widget">info_circle_fill</i></div></div>
+        <div class="metadatavalue toggle" onclick="this.children.invert.checked = !this.children.invert.checked;toggleClick(this)"><input type="checkbox" id=show_navigation name=show_navigation value="true" ~{show_navigation}><span class="toggle-icon"></span></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewreloadintervalVisible}">
+        <div class="metadatalabel">Reload interval<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Reload the page every n seconds while it is shown: 0 = off, otherwise 10..86400">info_circle_fill</i></div></div>
+        <div class="metadatavalue text"><input type="text" id=reload_interval name=reload_interval value="~{reload_interval}"></div>
+    </div>
+    <div class="metadataconfigitem ~{optionswebviewdeviceapiVisible}">
+        <div class="metadatalabel">Device API<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Enable the device state API for all top-level pages of the web view">info_circle_fill</i></div></div>
+        <div class="metadatavalue toggle" onclick="this.children.invert.checked = !this.children.invert.checked;toggleClick(this)"><input type="checkbox" id=device_api name=device_api value="true" ~{device_api}><span class="toggle-icon"></span></div>
+    </div>
+
+</div>

@@ -96,8 +96,7 @@ public class UpdateFunctions {
         final MappingMetadata mappingMetadataOld = new MappingMetadata(metadataOld);
         final MappingMetadata mappingMetadataNew = new MappingMetadata(metadataNew);
 
-        final MappingData mappingDataOld = Objects.requireNonNullElse(MappingRegistry.getMappingData(metadataOld),
-                new MappingData(metadataOld));
+        final MappingData mappingDataOld = MappingRegistry.getMappingDataOrNew(metadataOld);
         final MappingData mappingDataNew = new MappingData(metadataNew);
 
         final Set<MappingData> mappingDataParentsOld = mappingDataOld.getMappingDataParentsAll();

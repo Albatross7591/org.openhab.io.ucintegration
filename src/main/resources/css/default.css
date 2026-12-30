@@ -13,6 +13,9 @@
     --textbox-wide: 200px;
 
     --todo-gap: 5px;
+
+    --f7-toggle-width: 40px;
+    --f7-toggle-height: 20px;
 }
 
 
@@ -511,6 +514,7 @@ input[class*="hidden"] {
 }
 
 .feature.shown.toggle,
+.selectoption.toggle,
 .feature.conditional.shownshown.toggle {
     display: inline;
     width: 400px;

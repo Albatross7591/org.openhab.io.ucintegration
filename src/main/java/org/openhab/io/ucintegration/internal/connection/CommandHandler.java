@@ -36,6 +36,7 @@ import org.openhab.core.library.items.StringItem;
 import org.openhab.core.library.items.SwitchItem;
 import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.HSBType;
+import org.openhab.core.library.types.IncreaseDecreaseType;
 import org.openhab.core.library.types.OnOffType;
 import org.openhab.core.library.types.PercentType;
 import org.openhab.core.library.types.PlayPauseType;
@@ -47,6 +48,8 @@ import org.openhab.io.ucintegration.internal.mapping.MappingBase;
 import org.openhab.io.ucintegration.internal.mapping.MappingColor;
 import org.openhab.io.ucintegration.internal.mapping.MappingData;
 import org.openhab.io.ucintegration.internal.mapping.MappingRegistry;
+import org.openhab.io.ucintegration.internal.openhab.media.MediaLibraryItem;
+import org.openhab.io.ucintegration.internal.openhab.media.MediaPlayAction;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataConfigKeys;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityCommands;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
@@ -68,10 +71,11 @@ import org.openhab.io.ucintegration.internal.uc.entity.light.LightCommandParams;
 import org.openhab.io.ucintegration.internal.uc.entity.light.LightConfig;
 import org.openhab.io.ucintegration.internal.uc.entity.light.LightFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.Mediaplayer;
-import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.Mediaplayer.MediaplayerOptions;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerCommandParams;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerCommandType;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerFeature;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberCommandParams;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberOption;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.Remote;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteCommandParams;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteCommandType;
@@ -174,7 +178,7 @@ public class CommandHandler {
         }
         MappingData mappingData = mapping.get();
 
-        // handling simplecommand for mediaplayers
+        // handle simplecommand for mediaplayers
         if (entityCommand.entityType.equals(EntityType.MEDIA_PLAYER)
                 && !entityCommand.command().equals(EntityCommands.NONE)) {
             if (mappingData.mappedEntity().getEntity().hasSimpleCommand(entityCommand.cmdId)) {
@@ -185,7 +189,7 @@ public class CommandHandler {
         final HashMap<String, String> commandParams = Objects.requireNonNullElse(entityCommand.params,
                 new HashMap<String, String>());
 
-        // handling commands for remotes
+        // handle commands for remotes
         if (entityCommand.entityType.equals(EntityType.REMOTE)) {
             if (mappingData.mappedMetadata().isGroup()) {
                 for (MappingData memberMappingData : mappingData.getMappingDataMembers()) {
@@ -234,10 +238,13 @@ public class CommandHandler {
             case EntityType.MEDIA_PLAYER:
                 if (Objects.nonNull(parentMappingData)) {
                     processMediaplayerCommand(mappingData, command, new MediaplayerCommandParams(commandParams),
-                            ((Mediaplayer) parentMappingData.mappedEntity().getEntity()).options);
+                            parentMappingData);
                 } else {
                     processMediaplayerCommand(mappingData, command, new MediaplayerCommandParams(commandParams), null);
                 }
+                break;
+            case EntityType.NUMBER:
+                processNumberCommand(mappingData, command, new NumberCommandParams(commandParams));
                 break;
             case EntityType.REMOTE:
                 // no action, command already processed
@@ -587,10 +594,13 @@ public class CommandHandler {
     }
 
     private static void processMediaplayerCommand(MappingData mappingData, EntityCommands command,
-            MediaplayerCommandParams commandParams, @Nullable MediaplayerOptions mediaplayerOptions) {
+            MediaplayerCommandParams commandParams, @Nullable MappingData parentMappingData) {
+
         Byte volumeSteps = 1;
-        if (Objects.nonNull(mediaplayerOptions)) {
-            volumeSteps = Float.valueOf(100f / mediaplayerOptions.volumeSteps).byteValue();
+        Mediaplayer mediaplayer = (Mediaplayer) Objects.requireNonNullElse(parentMappingData, mappingData)
+                .mappedEntity().getEntity();
+        if (Objects.nonNull(mediaplayer.options)) {
+            volumeSteps = Float.valueOf(100f / mediaplayer.options.volumeSteps).byteValue();
         }
 
         switch (command) {
@@ -606,7 +616,7 @@ public class CommandHandler {
                     }
                 }
                 break;
-            case EntityCommands.SEEK: // param "media_position"
+            case EntityCommands.SEEK:
                 if (mappingData.mappedMetadata().hasFeature(MediaplayerFeature.SEEK)) {
                     if (mappingData.mappedItem().isNumberItem()) {
                         final NumberItem numberItem = (NumberItem) mappingData.mappedItem().getItem();
@@ -617,7 +627,7 @@ public class CommandHandler {
                     }
                 }
                 break;
-            case EntityCommands.VOLUME: // param "volume"
+            case EntityCommands.VOLUME:
                 if (mappingData.mappedMetadata().hasFeature(MediaplayerFeature.VOLUME)) {
                     if (mappingData.mappedItem().isNumberItem()) {
                         final NumberItem numberItem = (NumberItem) mappingData.mappedItem().getItem();
@@ -656,21 +666,21 @@ public class CommandHandler {
                                     .intValue() - volumeSteps));
                 }
                 break;
-            case EntityCommands.REPEAT: // param "repeat"
+            case EntityCommands.REPEAT:
                 if (mappingData.mappedItem().isStringItem()
                         && mappingData.mappedMetadata().hasFeature(MediaplayerFeature.REPEAT)) {
                     final StringItem stringItem = (StringItem) mappingData.mappedItem().getItem();
                     stringItem.send(new StringType(commandParams.getRepeat().toString()));
                 }
                 break;
-            case EntityCommands.SELECT_SOURCE: // param "source"
+            case EntityCommands.SELECT_SOURCE:
                 if (mappingData.mappedItem().isStringItem()
                         && mappingData.mappedMetadata().hasFeature(MediaplayerFeature.SELECT_SOURCE)) {
                     final StringItem stringItem = (StringItem) mappingData.mappedItem().getItem();
                     stringItem.send(new StringType(mappingData.mappedItem().getItemCommand(commandParams.getSource())));
                 }
                 break;
-            case EntityCommands.SELECT_SOUND_MODE: // param "mode"
+            case EntityCommands.SELECT_SOUND_MODE:
                 if (mappingData.mappedItem().isStringItem()
                         && mappingData.mappedMetadata().hasFeature(MediaplayerFeature.SELECT_SOUND_MODE)) {
                     final StringItem stringItem = (StringItem) mappingData.mappedItem().getItem();
@@ -678,8 +688,69 @@ public class CommandHandler {
                             new StringType(mappingData.mappedItem().getItemCommand(commandParams.getSoundMode())));
                 }
                 break;
-            case EntityCommands.SEARCH:
+            case EntityCommands.PLAY_MEDIA:
+                if (mappingData.mappedMetadata().hasFeature(EntityFeatures.PLAY_MEDIA)
+                        || mappingData.mappedMetadata().hasFeature(EntityFeatures.PLAY_MEDIA_ACTION)) {
+                    MediaLibraryItem mediaLibraryItem = new MediaLibraryItem(commandParams);
+                    switch (commandParams.getAction()) {
+                        case MediaPlayAction.ADD_TO_QUEUE:
+                            mediaplayer.addToPlaylist(mediaLibraryItem);
+                            break;
+                        case MediaPlayAction.PLAY_NOW:
+                            mediaplayer.play(mappingData.mappedItem(), mediaLibraryItem);
+                            break;
+                        case MediaPlayAction.PLAY_NEXT:
+                            mediaplayer.playNext(mappingData.mappedItem(), mediaLibraryItem);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+                break;
+            case EntityCommands.CLEAR_PLAYLIST:
+                mediaplayer.clearPlaylist();
                 // FUTURE not implemented by UC
+                break;
+            default:
+                break;
+        }
+    }
+
+    private static void processNumberCommand(MappingData mappingData, EntityCommands command,
+            NumberCommandParams commandParams) {
+        Float currentValue = mappingData.mappedItem().getStateAs(DecimalType.class).floatValue();
+        Float step = 1f;
+        if (commandParams.hasStep()) {
+            step = commandParams.getStep();
+        } else if (mappingData.mappedMetadata().hasConfigSetting(NumberOption.STEP)) {
+            step = Float.valueOf(mappingData.mappedMetadata().getConfigSettingOrDefault(NumberOption.STEP, "1"));
+        }
+
+        switch (command) {
+            case EntityCommands.SET_VALUE:
+                if (commandParams.hasValue()) {
+                    if (mappingData.mappedItem().isNumberItem()) {
+                        sendCommand(mappingData.getId(), new DecimalType(commandParams.getValue()));
+                    } else if (mappingData.mappedItem().isColorItem() || mappingData.mappedItem().isDimmerItem()) {
+                        sendCommand(mappingData.getId(), new PercentType(commandParams.getValue().intValue()));
+                    }
+                }
+                break;
+            case EntityCommands.INCREMENT:
+                if (mappingData.mappedItem().isNumberItem()) {
+                    sendCommand(mappingData.getId(), new DecimalType(currentValue + step));
+                } else if (mappingData.mappedItem().isColorItem() || mappingData.mappedItem().isDimmerItem()) {
+                    final DimmerItem dimmerNumber = (DimmerItem) mappingData.mappedItem().getItem();
+                    dimmerNumber.send(IncreaseDecreaseType.INCREASE);
+                }
+                break;
+            case EntityCommands.DECREMENT:
+                if (mappingData.mappedItem().isNumberItem()) {
+                    sendCommand(mappingData.getId(), new DecimalType(currentValue - step));
+                } else if (mappingData.mappedItem().isColorItem() || mappingData.mappedItem().isDimmerItem()) {
+                    final DimmerItem dimmerNumber = (DimmerItem) mappingData.mappedItem().getItem();
+                    dimmerNumber.send(IncreaseDecreaseType.DECREASE);
+                }
                 break;
             default:
                 break;

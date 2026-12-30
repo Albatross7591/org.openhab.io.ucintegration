@@ -14,6 +14,7 @@ package org.openhab.io.ucintegration.internal.settings;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 import javax.servlet.http.HttpServletRequest;
@@ -34,6 +35,8 @@ import org.openhab.io.ucintegration.internal.remote.RemoteHandler;
 import org.openhab.io.ucintegration.internal.settings.data.HttpPostData;
 import org.openhab.io.ucintegration.internal.settings.data.HttpPostMetadata;
 import org.openhab.io.ucintegration.internal.settings.data.HttpResultData;
+import org.openhab.io.ucintegration.internal.settings.page.Builder;
+import org.openhab.io.ucintegration.internal.settings.page.Templates;
 
 /**
  * handles actions request by the integration configurator webpage
@@ -91,6 +94,50 @@ public class Actions {
                 final Boolean darkMode = Boolean.parseBoolean(new HttpPostData(request).data);
                 SaveConfig.setDarkMode(darkMode);
                 return new HttpResultData("Darkmode changed");
+            default:
+                return new HttpResultData("Not a valid action", HttpStatus.METHOD_NOT_ALLOWED_405);
+
+        }
+    }
+
+    public static final HttpResultData doActionRemote(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        String actionParameter = request.getParameter(HttpPostData.Parameters.ACTION);
+        Map<String, String> properties = new HashMap<>();
+
+        if (Objects.isNull(actionParameter)) {
+            return new HttpResultData("Not a valid action", HttpStatus.METHOD_NOT_ALLOWED_405);
+        }
+
+        actionParameter = Objects.requireNonNull(actionParameter);
+        switch (actionParameter) {
+            case HttpPostData.Actions.ADD_ITEM_LINK:
+                addItemLink(new HttpPostData(request));
+                return new HttpResultData("Metadata added");
+            case HttpPostData.Actions.DELETE_METADATA:
+                deleteMetadata(new HttpPostData(request));
+                return new HttpResultData("Metadata deleted");
+            case HttpPostData.Actions.SAVE_METADATA:
+                HttpPostMetadata postMetadata = new HttpPostMetadata(request);
+
+                if (MetadataFunctions.itemHasIntegrationMetadata(postMetadata.getItemId())) {
+                    final Metadata oldMetadata = MetadataFunctions.updateMetadata(postMetadata.getMetadata());
+                    UpdateFunctions.processUpdatedMetadata(oldMetadata, postMetadata.getMetadata());
+                    properties.put(Templates.Tags.SHOW_MESSAGE_ACTION, String.format("showMessage('%s', 'info');",
+                            "Metadata updated for item " + ItemFunctions.getItemName(postMetadata.getItemId())));
+                } else {
+                    MetadataFunctions.addMetadata(postMetadata.getMetadata());
+                    UpdateFunctions.processNewMetadata(postMetadata.getMetadata());
+                    properties.put(Templates.Tags.SHOW_MESSAGE_ACTION, String.format("showMessage('%s', 'info');",
+                            "Metadata added to item " + ItemFunctions.getItemName(postMetadata.getItemId())));
+                }
+
+                String page = "";
+                page += Builder.buildPagePart(Templates.REMOTE_HEADER, properties);
+                page += Builder.fillAttributes(
+                        Builder.fillSections(Builder.getTemplate(Templates.REMOTE_BODY_ENTITY_LIST)), properties);
+                page += Builder.getTemplate(Templates.REMOTE_FOOTER);
+                return new HttpResultData(Builder.clearTags(page));
             default:
                 return new HttpResultData("Not a valid action", HttpStatus.METHOD_NOT_ALLOWED_405);
 

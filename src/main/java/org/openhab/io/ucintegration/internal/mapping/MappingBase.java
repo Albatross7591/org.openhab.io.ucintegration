@@ -27,12 +27,12 @@ import org.openhab.core.thing.ThingStatus;
 import org.openhab.io.ucintegration.internal.config.ConfigStore;
 import org.openhab.io.ucintegration.internal.openhab.item.ItemFunctions;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataFunctions;
-import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataTypeNames;
 import org.openhab.io.ucintegration.internal.openhab.voice.VoiceFunctions;
 import org.openhab.io.ucintegration.internal.uc.entity.Entity;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
 import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistant;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.Webview;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,10 +58,10 @@ public class MappingBase {
 
     public MappingBase(String idOrName) {
         optionalMappedItem = Optional.of(new MappingItem(idOrName));
-        optionalMappingMetadata = Optional
-                .of(new MappingMetadata(MetadataFunctions.getMetadataItemIntegrationData(mappedItem().getItem())));
         if (optionalMappedItem.isEmpty()) {
             logger.trace("When creating new MappingBase, item not found: {}", idOrName);
+        } else {
+            optionalMappingMetadata = Optional.of(new MappingMetadata(mappedItem().getItem()));
         }
     }
 
@@ -70,25 +70,30 @@ public class MappingBase {
             optionalMappedItem = Optional.of(new MappingItem((VoiceAssistant) entity));
             optionalMappingMetadata = Optional
                     .of(new MappingMetadata(new Metadata(new MetadataKey(ConfigStore.getNamespace(), entity.entityId),
-                            MetadataTypeNames.VOICE_ASSISTANT.getId(), null)));
+                            EntityType.VOICE_ASSISTANT.getId(), null)));
         } else {
             optionalMappedItem = Optional.of(new MappingItem(entity.entityId));
-            optionalMappingMetadata = Optional
-                    .of(new MappingMetadata(MetadataFunctions.getMetadataItemIntegrationData(entity.entityId)));
+            optionalMappingMetadata = Optional.of(new MappingMetadata(entity));
         }
     }
 
     public MappingBase(Item item) {
         optionalMappedItem = Optional.of(new MappingItem(item));
-        optionalMappingMetadata = Optional
-                .of(new MappingMetadata(MetadataFunctions.getMetadataItemIntegrationData(item)));
+        optionalMappingMetadata = Optional.of(new MappingMetadata(item));
     }
 
     public MappingBase(VoiceAssistant voiceAssistant) {
         optionalMappedItem = Optional.of(new MappingItem(voiceAssistant));
         optionalMappingMetadata = Optional.of(
                 new MappingMetadata(new Metadata(new MetadataKey(ConfigStore.getNamespace(), voiceAssistant.entityId),
-                        MetadataTypeNames.VOICE_ASSISTANT.getId(), null)));
+                        EntityType.VOICE_ASSISTANT.getId(), null)));
+    }
+
+    public MappingBase(Webview webview) {
+        optionalMappedItem = Optional.of(new MappingItem(webview));
+        optionalMappingMetadata = Optional
+                .of(new MappingMetadata(new Metadata(new MetadataKey(ConfigStore.getNamespace(), webview.entityId),
+                        EntityType.WEBVIEW.getId(), null)));
     }
 
     public Set<MappingBase> getMappingBaseMembers() {

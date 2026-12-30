@@ -148,6 +148,9 @@ public class ItemEvents {
                     case EntityType.MEDIA_PLAYER:
                         processCommandEventMediaplayer(mappingData, command);
                         break;
+                    case EntityType.NUMBER:
+                        // do nothing
+                        break;
                     case EntityType.REMOTE:
                         processCommandEventRemote(mappingData, command);
                         break;
@@ -192,9 +195,7 @@ public class ItemEvents {
         if (MappingRegistry.isEntityOrFeature(itemStateChangedEvent.getItemName())) {
             LOGGER.trace("UC integration received item state change event: {}", itemStateChangedEvent.toString());
 
-            final MappingData mappingData = Objects.requireNonNullElse(
-                    MappingRegistry.getMappingData(itemStateChangedEvent.getItemName()),
-                    new MappingData(itemStateChangedEvent.getItemName()));
+            final MappingData mappingData = MappingRegistry.getMappingDataOrNew(itemStateChangedEvent.getItemName());
             if (mappingData.itemIsNotFound()) {
                 return;
             }

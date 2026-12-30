@@ -28,7 +28,6 @@ import org.openhab.core.library.items.PlayerItem;
 import org.openhab.core.library.items.RollershutterItem;
 import org.openhab.core.library.items.StringItem;
 import org.openhab.core.library.items.SwitchItem;
-import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataTypeNames;
 
 /**
  * tags used in the templates for building pages for integration configurator webpage
@@ -54,6 +53,13 @@ public class Templates {
     public static final String METADATA_FEATURES = "metadata_features";
     public static final String METADATA_FEATURES_MEMBER = "metadata_features_member";
 
+    public static final String REMOTE_HEADER = "remote_header";
+    // public static final String REMOTE_BODY = "remote_body";
+    public static final String REMOTE_BODY_ENTITY_LIST = "remote_body_entity_list";
+    public static final String REMOTE_BODY_METADATA = "remote_body_metadata";
+
+    public static final String REMOTE_FOOTER = "remote_footer";
+
     public static final String REMOTE = "remote";
 
     public static final String METADATA_OPTIONS_BUTTON = "metadata_options_button";
@@ -62,10 +68,12 @@ public class Templates {
     public static final String METADATA_OPTIONS_IR_EMITTER = "metadata_options_iremitter";
     public static final String METADATA_OPTIONS_LIGHT = "metadata_options_light";
     public static final String METADATA_OPTIONS_MEDIAPLAYER = "metadata_options_mediaplayer";
+    public static final String METADATA_OPTIONS_NUMBER = "metadata_options_number";
     public static final String METADATA_OPTIONS_REMOTE = "metadata_options_remote";
     public static final String METADATA_OPTIONS_SELECT = "metadata_options_select";
     public static final String METADATA_OPTIONS_SENSOR = "metadata_options_sensor";
     public static final String METADATA_OPTIONS_SWITCH = "metadata_options_switch";
+    public static final String METADATA_OPTIONS_WEBVIEW = "metadata_options_webview";
 
     public static final String METADATA_OPTIONS_MEMBER = "metadata_options_member";
 
@@ -154,6 +162,7 @@ public class Templates {
         public static final String ENTITY_TYPE_IR_EMITTER = "entitytypeiremitterVisible";
         public static final String ENTITY_TYPE_LIGHT = "entitytypelightVisible";
         public static final String ENTITY_TYPE_MEDIAPLAYER = "entitytypemediaplayerVisible";
+        public static final String ENTITY_TYPE_NUMBER = "entitytypenumberVisible";
         public static final String ENTITY_TYPE_REMOTE = "entitytyperemoteVisible";
         public static final String ENTITY_TYPE_SELECT = "entitytypeselectVisible";
         public static final String ENTITY_TYPE_SENSOR = "entitytypesensorVisible";
@@ -185,6 +194,7 @@ public class Templates {
         public static final String FEATURE_IR_EMITTER = "featureiremitterVisible";
         public static final String FEATURE_LIGHT = "featurelightVisible";
         public static final String FEATURE_MEDIAPLAYER = "featuremediaplayerVisible";
+        public static final String FEATURE_NUMBER = "featurenumberVisible";
         public static final String FEATURE_REMOTE = "featureremoteVisible";
         public static final String FEATURE_SENSOR = "featuresensorVisible";
         public static final String FEATURE_SELECT = "featureselectVisible";
@@ -194,10 +204,27 @@ public class Templates {
         public static final String OPTIONS_LIST = "optionsListVisible";
         public static final String OPTIONS_COMMANDS = "optionsCommandsVisible";
         public static final String OPTIONS_COMMAND_PREFIX = "optionsCommandPrefixVisible";
+        public static final String OPTIONS_MEDIA_CLASS = "optionsMediaClassVisible";
         public static final String OPTIONS_SENSOR_CUSTOM = "optionssensorcustomVisible";
         public static final String OPTIONS_SENSOR_TEMPERATURE = "optionssensortemperatureVisible";
         public static final String OPTIONS_SENSOR_NUMBER = "optionssensornumberVisible";
         public static final String OPTIONS_SELECT_LIST = "optionsselectlistVisible";
+
+        public static final String OPTIONS_WEBVIEW = "optionswebviewVisible";
+        public static final String OPTIONS_WEBVIEW_URL = "optionswebviewurlVisible";
+        public static final String OPTIONS_WEBVIEW_USERNAME = "optionswebviewusernameVisible";
+        public static final String OPTIONS_WEBVIEW_PASSWORD = "optionswebviewpasswordVisible";
+        public static final String OPTIONS_WEBVIEW_TOKEN = "optionswebviewtokenVisible";
+        public static final String OPTIONS_WEBVIEW_HEADER_NAME = "optionswebviewheadernameVisible";
+        public static final String OPTIONS_WEBVIEW_HEADER_VALUE = "optionswebviewheadervalueVisible";
+        public static final String OPTIONS_WEBVIEW_CERTIFICATE_SHA256 = "optionswebviewcertificatesha256Visible";
+        public static final String OPTIONS_WEBVIEW_ALLOW_INVALID_CERTIFICATE = "optionswebviewallowinvalidcertificateVisible";
+        public static final String OPTIONS_WEBVIEW_ZOOM = "optionswebviewzoomVisible";
+        public static final String OPTIONS_WEBVIEW_BACKGROUND_COLOR = "optionswebviewbackgroundcolorVisible";
+        public static final String OPTIONS_WEBVIEW_USER_AGENT = "optionswebviewuseragentVisible";
+        public static final String OPTIONS_WEBVIEW_SHOW_NAVIGATION = "optionswebviewshownavigationVisible";
+        public static final String OPTIONS_WEBVIEW_RELOAD_INTERVAL = "optionswebviewreloadintervalVisible";
+        public static final String OPTIONS_WEBVIEW_DEVICE_API = "optionswebviewdeviceapiVisible";
 
         public static final String VIEW_ITEM_TREE = "itemtreeVisible";
         public static final String VIEW_ENTITY_LIST = "entitylistVisible";
@@ -233,10 +260,13 @@ public class Templates {
         public static final String CONTROL_DROPDOWN_ENTITY_ITEM_IS_READONLY = "control_dropdown_entity_item_is_readonly";
         public static final String CONTROL_DROPDOWN_DEVICE_COVER = "control_dropdown_device_cover";
         public static final String CONTROL_DROPDOWN_DEVICE_MEDIAPLAYER = "control_dropdown_device_mediaplayer";
+        public static final String CONTROL_DROPDOWN_DEVICE_NUMBER = "control_dropdown_device_number";
         public static final String CONTROL_DROPDOWN_DEVICE_SENSOR = "control_dropdown_device_sensor";
         public static final String CONTROL_DROPDOWN_DEVICE_SWITCH = "control_dropdown_device_switch";
         public static final String CONTROL_DROPDOWN_FEATURES_FOR_ITEM = "control_dropdown_features_for_item";
         public static final String CONTROL_DROPDOWN_FEATURES_VALUE = "control_dropdown_features_value";
+        public static final String CONTROL_DROPDOWN_DISPLAY_MODE = "control_dropdown_display_mode";
+        public static final String CONTROL_DROPDOWN_MEDIA_CLASS = "control_dropdown_media_class";
     }
 
     public class Values {
@@ -262,6 +292,7 @@ public class Templates {
         public static final String ADVANCED_ENTITY = "Advanced entity</div><div>";
         public static final String MEMBER_OF = "Feature of</div><div>";
         public static final String EXCLUDE_FROM = "Exclude from</div><div>";
+        public static final String SELECT_OPTIONS_ALL = "Select all options";
     }
 
     public class Titles {
@@ -276,11 +307,13 @@ public class Templates {
         public static final String ENTITY_IR_EMITTER = "light_max";
         public static final String ENTITY_LIGHT = "lightbulb";
         public static final String ENTITY_MEDIAPLAYER = "film";
+        public static final String ENTITY_NUMBER = "number"; // use textformat_123 ?/ number
         public static final String ENTITY_REMOTE = "device_phone_portrait";
         public static final String ENTITY_SELECT = "list_bullet_below_rectangle";
         public static final String ENTITY_SENSOR = "graph_square";
         public static final String ENTITY_SWITCH = "power";
         public static final String ENTITY_VOICEASSISTANT = "mic";
+        public static final String ENTITY_WEBVIEW = "doc_richtext"; // book / doc / doc_richtext
 
         public static final String ITEM_CALL = "phone";
         public static final String ITEM_COLOR = "paintbrush";
@@ -306,19 +339,6 @@ public class Templates {
         public static final String MODEL = "list_bullet_indent";
         public static final String ITEMS = "square_on_circle";
     }
-
-    public static final Map<MetadataTypeNames, String> MAP_ENTITY_ICON = Map.ofEntries(
-            Map.entry(MetadataTypeNames.BUTTON, Templates.Icons.ENTITY_BUTTON),
-            Map.entry(MetadataTypeNames.CLIMATE, Templates.Icons.ENTITY_CLIMATE),
-            Map.entry(MetadataTypeNames.COVER, Templates.Icons.ENTITY_COVER),
-            Map.entry(MetadataTypeNames.IR_EMITTER, Templates.Icons.ENTITY_IR_EMITTER),
-            Map.entry(MetadataTypeNames.LIGHT, Templates.Icons.ENTITY_LIGHT),
-            Map.entry(MetadataTypeNames.MEDIAPLAYER, Templates.Icons.ENTITY_MEDIAPLAYER),
-            Map.entry(MetadataTypeNames.REMOTE, Templates.Icons.ENTITY_REMOTE),
-            Map.entry(MetadataTypeNames.SELECT, Templates.Icons.ENTITY_SELECT),
-            Map.entry(MetadataTypeNames.SENSOR, Templates.Icons.ENTITY_SENSOR),
-            Map.entry(MetadataTypeNames.SWITCH, Templates.Icons.ENTITY_SWITCH),
-            Map.entry(MetadataTypeNames.VOICE_ASSISTANT, Templates.Icons.ENTITY_VOICEASSISTANT));
 
     public static final Map<Class<?>, String> MAP_ITEM_ICON = Map.ofEntries(
             Map.entry(CallItem.class, Templates.Icons.ITEM_CALL),

@@ -244,6 +244,12 @@ public enum EntityCommands {
     SETTINGS("settings", EntityFeatures.SETTINGS, EntityCommandType.NONE, EntityCommandType.NONE,
             EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, MediaplayerCommandType.SETTINGS,
             EntityCommandType.NONE, Map.of()),
+    PLAY_MEDIA("play_media", EntityFeatures.PLAY_MEDIA, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, MediaplayerCommandType.PLAY_MEDIA,
+            EntityCommandType.NONE, Map.of()),
+    CLEAR_PLAYLIST("clear_playlist", EntityFeatures.CLEAR_PLAYLIST, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+            MediaplayerCommandType.CLEAR_PLAYLIST, EntityCommandType.NONE, Map.of()),
     SEND_CMD("send_cmd", EntityFeatures.SEND_CMD, EntityCommandType.NONE, EntityCommandType.NONE,
             EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
             EntityCommandType.NONE, Map.of()),
@@ -273,6 +279,25 @@ public enum EntityCommands {
             EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
     SELECT_PREVIOUS("select_previous", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
             EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+    // text, EntityFeatures, ColorItem, DimmerItem, NumberItem, PlayerItem, Rollershutter, StringItem, SwitchItem,
+    // Toggle commands
+
+    SET_VALUE("set_value", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+    INCREMENT("increment", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+    DECREMENT("decrement", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+    // different OPEN command for webview necessary?
+    // OPEN("open", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+    // EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+    RELOAD("reload", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+    CLEAR_CACHE("clear_cache", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+    CLEAR_DATA("clear_data", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
+            EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of()),
+
     NONE("", Set.of(), EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE,
             EntityCommandType.NONE, EntityCommandType.NONE, EntityCommandType.NONE, Map.of());
 

@@ -33,7 +33,8 @@ public class JsonFunctions {
             .registerTypeAdapter(LocalDate.class, new LocalDateTypeAdapter()).setDateFormat("yyyy-MM-dd")
             .registerTypeAdapter(LocalDateTime.class, new LocalDateTimeTypeAdapter())
             .setDateFormat("yyyy-MM-dd'T'hh:mm:ss'.'SSSSSSSSS'Z'")
-            .registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactoryExt()).create();
+            .registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactoryExt())
+            .registerTypeAdapterFactory(new SerializableNullTypeAdapterFactory()).create();
 
     public static <T> T fromJson(String json, Class<T> classOfT) throws JsonSyntaxException {
         if (Objects.isNull(json) || json.isEmpty()) {

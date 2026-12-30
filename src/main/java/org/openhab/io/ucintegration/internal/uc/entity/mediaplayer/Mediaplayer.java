@@ -14,6 +14,7 @@ package org.openhab.io.ucintegration.internal.uc.entity.mediaplayer;
 
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -33,15 +34,21 @@ import org.openhab.core.library.items.PlayerItem;
 import org.openhab.core.library.items.StringItem;
 import org.openhab.core.library.items.SwitchItem;
 import org.openhab.core.types.Command;
+import org.openhab.io.ucintegration.internal.connection.CommandHandler;
 import org.openhab.io.ucintegration.internal.json.Exclude;
 import org.openhab.io.ucintegration.internal.mapping.MappingBase;
+import org.openhab.io.ucintegration.internal.mapping.MappingItem;
 import org.openhab.io.ucintegration.internal.mapping.MappingMetadata;
+import org.openhab.io.ucintegration.internal.openhab.item.ItemFunctions;
+import org.openhab.io.ucintegration.internal.openhab.media.MediaLibraryItem;
+import org.openhab.io.ucintegration.internal.openhab.media.MediaLibraryList;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataFunctions;
 import org.openhab.io.ucintegration.internal.uc.entity.Entity;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityCommands;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.EntitySimpleCommand;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
+import org.openhab.io.ucintegration.internal.uc.message.dto.MediaItem;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 
 import com.google.gson.annotations.SerializedName;
@@ -59,6 +66,10 @@ public class Mediaplayer extends Entity {
 
     @Exclude
     private HashMap<String, EntitySimpleCommand> simpleCommandDetails = new HashMap<>();
+
+    // Playlist library with mediaitems
+    @Exclude
+    private MediaLibraryList playlist = new MediaLibraryList();
 
     public Mediaplayer() {
         entityType = EntityType.MEDIA_PLAYER;
@@ -205,6 +216,41 @@ public class Mediaplayer extends Entity {
     public TreeMap<String, String> getSimpleCommands() {
         return new TreeMap<String, String>(simpleCommandDetails.entrySet().stream()
                 .collect(Collectors.toMap(s -> s.getKey(), s -> s.getValue().getId())));
+    }
+
+    public void addToPlaylist(MediaLibraryItem mediaLibraryItem) {
+        Optional.ofNullable(new MediaLibraryList(mediaLibraryItem.playerItem).get(mediaLibraryItem.mediaId))
+                .ifPresent(i -> playlist.addToList(i));
+    }
+
+    public void addToPlaylist(MediaItem mediaItem) {
+        playlist.addToList(mediaItem);
+    }
+
+    public void addToPlaylist(List<MediaItem> mediaItems) {
+        playlist.addToList(mediaItems);
+    }
+
+    public void setPlaylist(StringItem item) {
+        playlist = new MediaLibraryList(item);
+    }
+
+    public void setPlaylist(GroupItem item) {
+        playlist = new MediaLibraryList(item);
+    }
+
+    public void clearPlaylist() {
+        playlist.clearList();
+    }
+
+    public void play(MappingItem mappingItem, MediaLibraryItem mediaLibraryItem) {
+        if (mappingItem.isStringItem() && ItemFunctions.hasItemCommands(mappingItem.getItem())) {
+            CommandHandler.sendCommand(mediaLibraryItem.playerItem, mediaLibraryItem.mediaId);
+        }
+    }
+
+    public void playNext(MappingItem mappingItem, MediaLibraryItem mediaLibraryItem) {
+        play(mappingItem, playlist.getNextLibraryItem(mediaLibraryItem, true));
     }
 
     public class MediaplayerOptions {

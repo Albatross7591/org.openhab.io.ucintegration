@@ -25,6 +25,8 @@ import org.openhab.core.library.items.StringItem;
 import org.openhab.io.ucintegration.internal.mapping.MappingData;
 import org.openhab.io.ucintegration.internal.mapping.MappingRegistry;
 import org.openhab.io.ucintegration.internal.mapping.Mappings;
+import org.openhab.io.ucintegration.internal.openhab.media.MediaClasses;
+import org.openhab.io.ucintegration.internal.settings.data.HttpPostParameters;
 import org.openhab.io.ucintegration.internal.settings.data.ItemData;
 import org.openhab.io.ucintegration.internal.settings.page.Builder;
 import org.openhab.io.ucintegration.internal.settings.page.Templates;
@@ -32,6 +34,8 @@ import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
 import org.openhab.io.ucintegration.internal.uc.entity.cover.CoverDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerDeviceClass;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberDeviceClass;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberDisplayMode;
 import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.SwitchDeviceClass;
 import org.openhab.io.ucintegration.internal.utils.Enums;
@@ -67,7 +71,7 @@ public class Dropdown {
                 .getOrDefault(Templates.Controls.CONTROL_DROPDOWN_ENTITY_ITEM_IS_READONLY, Boolean.FALSE);
         Map<String, String> properties = new HashMap<>();
 
-        properties.put(Templates.Tags.ID, "entitytypeid");
+        properties.put(Templates.Tags.ID, HttpPostParameters.ENTITY_TYPE_ID);
 
         EnumSet<EntityType> mapping = Mappings.ITEM_TYPE_ENTITY_TYPE.get(itemClass);
         if (Objects.nonNull(mapping) && !mapping.contains(value)) {
@@ -90,7 +94,7 @@ public class Dropdown {
 
     public static final String buildDeviceClassCoverDropdown(@Nullable CoverDeviceClass value) {
         Map<String, String> properties = new HashMap<>();
-        properties.put(Templates.Tags.ID, "deviceclassid");
+        properties.put(Templates.Tags.ID, HttpPostParameters.DEVICE_CLASS_ID);
         if (Objects.isNull(value)) {
             value = CoverDeviceClass.NONE;
             properties.put(Templates.Tags.TEXT, "Select devicetype");
@@ -114,7 +118,7 @@ public class Dropdown {
 
     public static final String buildDeviceClassMediaplayerDropdown(@Nullable MediaplayerDeviceClass value) {
         Map<String, String> properties = new HashMap<>();
-        properties.put(Templates.Tags.ID, "deviceclassid");
+        properties.put(Templates.Tags.ID, HttpPostParameters.DEVICE_CLASS_ID);
         if (Objects.isNull(value)) {
             value = MediaplayerDeviceClass.NONE;
             properties.put(Templates.Tags.TEXT, "Select devicetype");
@@ -134,9 +138,37 @@ public class Dropdown {
         return buildDropdownControl(Templates.CONTROL_DROPDOWN, properties, items);
     }
 
+    public static final String buildDeviceClassNumberDropdown(@Nullable NumberDeviceClass value) {
+        Map<String, String> properties = new HashMap<>();
+        properties.put(Templates.Tags.ID, HttpPostParameters.DEVICE_CLASS_ID);
+        if (Objects.isNull(value)) {
+            value = NumberDeviceClass.NONE;
+            properties.put(Templates.Tags.TEXT, "Select devicetype");
+        } else {
+            value = Objects.requireNonNull(value);
+            properties.put(Templates.Tags.VALUE, value.toString());
+            properties.put(Templates.Tags.TEXT, value.getDescription());
+        }
+
+        LinkedHashSet<ItemData> items = new LinkedHashSet<>();
+        items.add(new ItemData(NumberDeviceClass.CUSTOM, value));
+        items.add(new ItemData(NumberDeviceClass.AUDIO_LEVEL, value));
+        items.add(new ItemData(NumberDeviceClass.BATTERY, value));
+        items.add(new ItemData(NumberDeviceClass.CURRENT, value));
+        items.add(new ItemData(NumberDeviceClass.DURATION, value));
+        items.add(new ItemData(NumberDeviceClass.ENERGY, value));
+        items.add(new ItemData(NumberDeviceClass.HUMIDITY, value));
+        items.add(new ItemData(NumberDeviceClass.ILLUMINANCE, value));
+        items.add(new ItemData(NumberDeviceClass.POWER, value));
+        items.add(new ItemData(NumberDeviceClass.TEMPERATURE, value));
+        items.add(new ItemData(NumberDeviceClass.VOLTAGE, value));
+
+        return buildDropdownControl(Templates.CONTROL_DROPDOWN, properties, items);
+    }
+
     public static final String buildDeviceClassSensorDropdown(@Nullable SensorDeviceClass value) {
         Map<String, String> properties = new HashMap<>();
-        properties.put(Templates.Tags.ID, "deviceclassid");
+        properties.put(Templates.Tags.ID, HttpPostParameters.DEVICE_CLASS_ID);
         if (Objects.isNull(value)) {
             value = SensorDeviceClass.NONE;
             properties.put(Templates.Tags.TEXT, "Select devicetype");
@@ -148,10 +180,14 @@ public class Dropdown {
 
         LinkedHashSet<ItemData> items = new LinkedHashSet<>();
         items.add(new ItemData(SensorDeviceClass.CUSTOM, value));
+        items.add(new ItemData(SensorDeviceClass.AUDIO_LEVEL, value));
         items.add(new ItemData(SensorDeviceClass.BATTERY, value));
+        items.add(new ItemData(SensorDeviceClass.BINARY, value));
         items.add(new ItemData(SensorDeviceClass.CURRENT, value));
+        items.add(new ItemData(SensorDeviceClass.DURATION, value));
         items.add(new ItemData(SensorDeviceClass.ENERGY, value));
         items.add(new ItemData(SensorDeviceClass.HUMIDITY, value));
+        items.add(new ItemData(SensorDeviceClass.ILLUMINANCE, value));
         items.add(new ItemData(SensorDeviceClass.POWER, value));
         items.add(new ItemData(SensorDeviceClass.TEMPERATURE, value));
         items.add(new ItemData(SensorDeviceClass.VOLTAGE, value));
@@ -161,7 +197,7 @@ public class Dropdown {
 
     public static final String buildDeviceClassSwitchDropdown(@Nullable SwitchDeviceClass value) {
         Map<String, String> properties = new HashMap<>();
-        properties.put(Templates.Tags.ID, "deviceclassid");
+        properties.put(Templates.Tags.ID, HttpPostParameters.DEVICE_CLASS_ID);
         if (Objects.isNull(value)) {
             value = SwitchDeviceClass.NONE;
             properties.put(Templates.Tags.TEXT, "Select devicetype");
@@ -174,6 +210,46 @@ public class Dropdown {
         LinkedHashSet<ItemData> items = new LinkedHashSet<>();
         items.add(new ItemData(SwitchDeviceClass.OUTLET, value));
         items.add(new ItemData(SwitchDeviceClass.SWITCH, value));
+
+        return buildDropdownControl(Templates.CONTROL_DROPDOWN, properties, items);
+    }
+
+    public static final String buildDisplayModeNumberDropdown(@Nullable NumberDisplayMode value) {
+        Map<String, String> properties = new HashMap<>();
+        properties.put(Templates.Tags.ID, HttpPostParameters.DISPLAY_MODE);
+        if (Objects.isNull(value)) {
+            value = NumberDisplayMode.AUTO;
+            properties.put(Templates.Tags.TEXT, "Select display mode");
+        } else {
+            value = Objects.requireNonNull(value);
+            properties.put(Templates.Tags.VALUE, value.toString());
+            properties.put(Templates.Tags.TEXT, value.getDescription());
+        }
+        LinkedHashSet<ItemData> items = new LinkedHashSet<>();
+        items.add(new ItemData(NumberDisplayMode.AUTO, value));
+        items.add(new ItemData(NumberDisplayMode.SLIDER, value));
+        items.add(new ItemData(NumberDisplayMode.STEPPER, value));
+
+        return buildDropdownControl(Templates.CONTROL_DROPDOWN, properties, items);
+    }
+
+    public static final String buildMediaClassMediaplayerDropdown(@Nullable MediaClasses value) {
+
+        Map<String, String> properties = new HashMap<>();
+        properties.put(Templates.Tags.ID, HttpPostParameters.MEDIA_CLASS_ID);
+        if (Objects.isNull(value)) {
+            value = MediaClasses.GENERIC_MEDIA;
+            properties.put(Templates.Tags.TEXT, "Select mediaclass");
+        } else {
+            value = Objects.requireNonNull(value);
+            properties.put(Templates.Tags.VALUE, value.toString());
+            properties.put(Templates.Tags.TEXT, value.getDescription());
+        }
+
+        LinkedHashSet<ItemData> items = new LinkedHashSet<>();
+        for (MediaClasses mediaclass : MediaClasses.values()) {
+            items.add(new ItemData(mediaclass, value));
+        }
 
         return buildDropdownControl(Templates.CONTROL_DROPDOWN, properties, items);
     }
@@ -202,7 +278,7 @@ public class Dropdown {
         }
 
         Map<String, String> properties = new HashMap<>();
-        properties.put(Templates.Tags.ID, "featurevalueid");
+        properties.put(Templates.Tags.ID, HttpPostParameters.FEATURE_VALUE_ID);
         properties.put(Templates.Tags.TEXT, "Select feature");
 
         LinkedHashSet<ItemData> items = new LinkedHashSet<>();

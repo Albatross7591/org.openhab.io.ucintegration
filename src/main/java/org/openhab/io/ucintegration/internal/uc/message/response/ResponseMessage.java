@@ -27,6 +27,8 @@ public class ResponseMessage {
     public static final String DRIVER_METADATA = "driver_metadata";
     public static final String DRIVER_VERSION = "driver_version";
     public static final String ENTITY_STATES = "entity_states";
+    public static final String MEDIA_BROWSE = "media_browse";
+    public static final String MEDIA_SEARCH = "media_search";
     public static final String RESULT = "result";
     public static final String NONE = "";
 }

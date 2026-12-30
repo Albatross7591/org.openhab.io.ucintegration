@@ -15,12 +15,13 @@ package org.openhab.io.ucintegration.internal.uc.entity;
 import static org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteMappings.MAP_FEATURE_COMMANDS;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
@@ -40,6 +41,7 @@ import org.openhab.core.types.Command;
 import org.openhab.core.types.StateDescription;
 import org.openhab.io.ucintegration.internal.config.ConfigStore;
 import org.openhab.io.ucintegration.internal.mapping.MappingBase;
+import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataConfigKeys;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataFunctions;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataParameterNames;
 import org.openhab.io.ucintegration.internal.uc.entity.button.Button;
@@ -59,6 +61,7 @@ import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerCo
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerOption;
+import org.openhab.io.ucintegration.internal.uc.entity.number.Number;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.Remote;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteCommandPrefix;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteCommandType;
@@ -72,6 +75,7 @@ import org.openhab.io.ucintegration.internal.uc.entity.sensor.SensorOptions;
 import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.Switch;
 import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.SwitchDeviceClass;
 import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistant;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.Webview;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,6 +87,7 @@ import org.slf4j.LoggerFactory;
  */
 @NonNullByDefault
 public final class EntityFactory {
+
     private static final Logger LOGGER = LoggerFactory.getLogger(EntityFactory.class);
 
     public static @Nullable Entity createNewEntity(MappingBase mappingBase, Metadata metadata) {
@@ -117,6 +122,8 @@ public final class EntityFactory {
             result = createEntityLight(mappingBase);
         } else if (mappingBase.mappedMetadata().isMediaplayerEntity()) {
             result = createEntityMediaplayer(mappingBase);
+        } else if (mappingBase.mappedMetadata().isNumberEntity()) {
+            result = createEntityNumber(mappingBase);
         } else if (mappingBase.mappedMetadata().isRemoteEntity()) {
             result = createEntityRemote(mappingBase);
         } else if (mappingBase.mappedMetadata().isSelectEntity()) {
@@ -127,6 +134,8 @@ public final class EntityFactory {
             result = createEntitySwitch(mappingBase);
         } else if (mappingBase.mappedMetadata().isVoiceAssistantEntity()) {
             result = createEntityVoiceAssistant(mappingBase);
+        } else if (mappingBase.mappedMetadata().isWebviewEntity()) {
+            result = createEntityWebview(mappingBase);
         }
 
         // name provide in Metadata?
@@ -163,6 +172,8 @@ public final class EntityFactory {
             result = createEntityLightGroup(metadataGroupItem);
         } else if (metadataGroupItem.mappedMetadata().isMediaplayerEntity()) {
             result = createEntityMediaplayerGroup(metadataGroupItem);
+        } else if (metadataGroupItem.mappedMetadata().isNumberEntity()) {
+            result = createEntityNumberGroup(metadataGroupItem);
         } else if (metadataGroupItem.mappedMetadata().isRemoteEntity()) {
             result = createEntityRemoteGroup(metadataGroupItem);
         } else if (metadataGroupItem.mappedMetadata().isSelectEntity()) {
@@ -491,6 +502,18 @@ public final class EntityFactory {
         return mediaplayerEntity;
     }
 
+    private static @Nullable Number createEntityNumber(MappingBase mappingBase) {
+        if (mappingBase.mappedItem().isDimmerItem() || mappingBase.mappedItem().isNumberItem()) {
+            return new Number(mappingBase);
+        }
+        return null;
+    }
+
+    private static @Nullable Number createEntityNumberGroup(MappingBase groupMappingBase) {
+        // not supported (yet)
+        return null;
+    }
+
     private static @Nullable Remote createEntityRemote(MappingBase mappingBase) {
         Remote remoteEntity = null;
 
@@ -607,15 +630,17 @@ public final class EntityFactory {
     }
 
     private static @Nullable Select createEntitySelect(MappingBase mappingBase) {
-        final String optionsList = mappingBase.mappedMetadata().getConfigSettingOrDefault(SelectConfig.OPTIONS, "");
+        final List<String> optionList = Utils
+                .stringToList(mappingBase.mappedMetadata().getConfigSettingOrDefault(SelectConfig.OPTIONS, ""), ",");
+        final List<String> selectedOptions = Utils.stringToList(
+                mappingBase.mappedMetadata().getConfigSettingOrDefault(MetadataConfigKeys.SELECTED_OPTIONS, ""), ",");
 
         if (mappingBase.mappedItem().isStringItem()) {
-            if (mappingBase.mappedItem().getItemCommands().length > 0) {
+            if (!mappingBase.mappedItem().getItemCommands().isEmpty()) {
                 return new Select((StringItem) mappingBase.mappedItem().getItem(),
-                        mappingBase.mappedItem().getItemCommands());
-            } else if (optionsList.length() > 0) {
-                return new Select((StringItem) mappingBase.mappedItem().getItem(),
-                        optionsList.replace(" ,", ",").replace(", ", ",").split(","));
+                        mappingBase.mappedItem().getItemCommands(), selectedOptions);
+            } else if (!optionList.isEmpty()) {
+                return new Select((StringItem) mappingBase.mappedItem().getItem(), optionList);
             } else {
                 return new Select((StringItem) mappingBase.mappedItem().getItem());
             }
@@ -624,17 +649,24 @@ public final class EntityFactory {
     }
 
     private static @Nullable Select createEntitySelectGroup(MappingBase groupMappingBase) {
-        TreeSet<String> options = new TreeSet<>();
+        Set<String> options = new HashSet<>();
+        Set<String> selectedOptions = new HashSet<>();
+
         for (MappingBase member : groupMappingBase.getMappingBaseMembers()) {
-            final String optionsList = member.mappedMetadata().getConfigSettingOrDefault(SelectConfig.OPTIONS, "");
+            final List<String> optionList = Utils
+                    .stringToList(member.mappedMetadata().getConfigSettingOrDefault(SelectConfig.OPTIONS, ""), ",");
 
             if (member.mappedItem().isStringItem()) {
-                options.addAll(Arrays.asList(member.mappedItem().getItemCommands()));
-            } else if (optionsList.length() > 0) {
-                options.addAll(Arrays.asList(optionsList.split(",")));
+                options.addAll(member.mappedItem().getItemCommands());
+            } else if (!optionList.isEmpty()) {
+                options.addAll(optionList);
             }
+            selectedOptions.addAll(Utils.stringToList(
+                    member.mappedMetadata().getConfigSettingOrDefault(MetadataConfigKeys.SELECTED_OPTIONS, ""), ","));
         }
-        return new Select((GroupItem) groupMappingBase.mappedItem().getItem());
+
+        return new Select((GroupItem) groupMappingBase.mappedItem().getItem(), new ArrayList<>(options),
+                new ArrayList<>(selectedOptions));
     }
 
     private static @Nullable Sensor createEntitySensor(MappingBase mappingBase) {
@@ -748,6 +780,13 @@ public final class EntityFactory {
 
     private static @Nullable VoiceAssistant createEntityVoiceAssistantGroup(MappingBase groupMappingBase) {
         return new VoiceAssistant();
+    }
+
+    private static @Nullable Webview createEntityWebview(MappingBase mappingBase) {
+        if (mappingBase.mappedItem().isStringItem()) {
+            return new Webview(mappingBase);
+        }
+        return null;
     }
 
     private static final String buildCommand(String prefix, Command command) {

@@ -34,11 +34,18 @@
         <div class="metadatalabel">Commands<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="List of custom commands (seperated by comma)">info_circle_fill</i></div></div>
         <div class="metadatavalue text"><input type="text" id=commands name=commands value="~{commands}"></div>
     </div>
-    <div
-        class="metadataconfigitem conditional ~{optionsCommandPrefixVisible}~{entitytypemediaplayerVisible}~{entitytyperemoteVisible}">
+
+    <div class="metadataconfigitem conditional ~{optionsCommandPrefixVisible}~{entitytypemediaplayerVisible}~{entitytyperemoteVisible}">
         <div class="metadatalabel">Command Prefix<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Prefix (e.g. INPUT, APP, MODE, MENU, DIGIT) for custom commands">info_circle_fill</i></div></div>
         <div class="metadatavalue text"><input type="text" id=command_prefix name=command_prefix
                 value="~{command_prefix}"></div>
+    </div>
+
+    <div class="metadataconfigitem conditional ~{optionsMediaClassVisible}~{entitytypemediaplayerVisible}">
+        <div class="metadatalabel">Media class<div id=itemicon class="itemicon"><i class="f7-icons size-14" title="Prefix (e.g. INPUT, APP, MODE, MENU, DIGIT) for custom commands">info_circle_fill</i></div></div>
+        <div class="metadatavalue">
+            ~{control_dropdown_media_class}
+        </div>
     </div>
 
     <div class="metadataconfigitem conditional ~{itemtypestringvisible}HIDE~{entitytyperemoteVisible} ">

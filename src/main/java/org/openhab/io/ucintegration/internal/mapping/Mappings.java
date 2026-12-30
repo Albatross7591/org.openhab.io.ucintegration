@@ -34,7 +34,6 @@ import org.openhab.core.library.items.RollershutterItem;
 import org.openhab.core.library.items.StringItem;
 import org.openhab.core.library.items.SwitchItem;
 import org.openhab.io.ucintegration.internal.openhab.item.ItemTags;
-import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataTypeNames;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityFeatures;
 import org.openhab.io.ucintegration.internal.uc.entity.EntityType;
 import org.openhab.io.ucintegration.internal.uc.entity.button.ButtonFeature;
@@ -43,8 +42,10 @@ import org.openhab.io.ucintegration.internal.uc.entity.cover.CoverFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.iremitter.IrEmitterFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.light.LightFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.mediaplayer.MediaplayerFeature;
+import org.openhab.io.ucintegration.internal.uc.entity.number.NumberFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.remote.RemoteFeature;
 import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.SwitchFeature;
+import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistantFeature;
 
 /**
  * Static mappings of openHAB and UC data
@@ -53,35 +54,27 @@ import org.openhab.io.ucintegration.internal.uc.entity.sw1tch.SwitchFeature;
  */
 @NonNullByDefault
 public class Mappings {
-    public static final Map<EntityType, MetadataTypeNames> TYPE = Map.ofEntries(
-            Map.entry(EntityType.BUTTON, MetadataTypeNames.BUTTON),
-            Map.entry(EntityType.CLIMATE, MetadataTypeNames.CLIMATE),
-            Map.entry(EntityType.COVER, MetadataTypeNames.COVER),
-            Map.entry(EntityType.IR_EMITTER, MetadataTypeNames.IR_EMITTER),
-            Map.entry(EntityType.LIGHT, MetadataTypeNames.LIGHT),
-            Map.entry(EntityType.MEDIA_PLAYER, MetadataTypeNames.MEDIAPLAYER),
-            Map.entry(EntityType.REMOTE, MetadataTypeNames.REMOTE),
-            Map.entry(EntityType.SELECT, MetadataTypeNames.SELECT),
-            Map.entry(EntityType.SENSOR, MetadataTypeNames.SENSOR),
-            Map.entry(EntityType.SWITCH, MetadataTypeNames.SWITCH),
-            Map.entry(EntityType.OTHER, MetadataTypeNames.NONE));
-
     // used in Settings.getPropertiesItemIsEntity()
-    public static final Map<MetadataTypeNames, EnumSet<EntityFeatures>> ENTITY_TYPE_DEFAULT_FEATURES = Map.ofEntries(
-            Map.entry(MetadataTypeNames.BUTTON, EnumSet.of(ButtonFeature.PRESS)),
-            Map.entry(MetadataTypeNames.CLIMATE, EnumSet.of(ClimateFeature.TARGET_TEMPERATURE)),
-            Map.entry(MetadataTypeNames.COVER,
+    public static final Map<EntityType, EnumSet<EntityFeatures>> ENTITY_TYPE_DEFAULT_FEATURES = Map.ofEntries(
+            Map.entry(EntityType.BUTTON, EnumSet.of(ButtonFeature.PRESS)),
+            Map.entry(EntityType.CLIMATE, EnumSet.of(ClimateFeature.TARGET_TEMPERATURE)),
+            Map.entry(EntityType.COVER,
                     EnumSet.of(CoverFeature.OPEN, CoverFeature.CLOSE, CoverFeature.STOP, CoverFeature.POSITION)),
-            Map.entry(MetadataTypeNames.IR_EMITTER, EnumSet.of(IrEmitterFeature.SEND_IR)),
-            Map.entry(MetadataTypeNames.LIGHT, EnumSet.of(LightFeature.ON_OFF, LightFeature.TOGGLE)),
-            Map.entry(MetadataTypeNames.MEDIAPLAYER,
+            Map.entry(EntityType.IR_EMITTER, EnumSet.of(IrEmitterFeature.SEND_IR)),
+            Map.entry(EntityType.LIGHT, EnumSet.of(LightFeature.ON_OFF, LightFeature.TOGGLE)),
+            Map.entry(EntityType.MEDIA_PLAYER,
                     EnumSet.of(EntityFeatures.ON_OFF, MediaplayerFeature.PLAY_PAUSE, MediaplayerFeature.NEXT,
                             MediaplayerFeature.PREVIOUS, MediaplayerFeature.FAST_FORWARD, MediaplayerFeature.REWIND)),
-            Map.entry(MetadataTypeNames.REMOTE, EnumSet.of(RemoteFeature.SEND_CMD)),
-            Map.entry(MetadataTypeNames.SELECT, EnumSet.noneOf(EntityFeatures.class)),
-            Map.entry(MetadataTypeNames.SENSOR, EnumSet.noneOf(EntityFeatures.class)),
-            Map.entry(MetadataTypeNames.SWITCH, EnumSet.of(SwitchFeature.ON_OFF, SwitchFeature.TOGGLE)),
-            Map.entry(MetadataTypeNames.NONE, EnumSet.noneOf(EntityFeatures.class)));
+            Map.entry(EntityType.NUMBER, EnumSet.of(NumberFeature.VALUE)),
+            Map.entry(EntityType.REMOTE, EnumSet.of(RemoteFeature.SEND_CMD)),
+            Map.entry(EntityType.SELECT, EnumSet.noneOf(EntityFeatures.class)),
+            Map.entry(EntityType.SENSOR, EnumSet.noneOf(EntityFeatures.class)),
+            Map.entry(EntityType.SWITCH, EnumSet.of(SwitchFeature.ON_OFF, SwitchFeature.TOGGLE)),
+            Map.entry(EntityType.VOICE_ASSISTANT, EnumSet.of(VoiceAssistantFeature.RESPONSE_TEXT)),
+            Map.entry(EntityType.WEBVIEW, EnumSet.noneOf(EntityFeatures.class)),
+            // Map.entry(EntityType.LIBRARY, EnumSet.of(MediaplayerFeature.BROWSE_MEDIA, MediaplayerFeature.PLAY_MEDIA,
+            // MediaplayerFeature.SEARCH_MEDIA)), // TODO solution for mediabrowser?
+            Map.entry(EntityType.OTHER, EnumSet.noneOf(EntityFeatures.class)));
 
     // used in ItemFunctions.discoverEntityType() (detection of EntityType for unknown type)
     public static final Map<ItemTags, EntityType> TAG_ENTITYTYPE = Map.ofEntries(
@@ -105,14 +98,16 @@ public class Mappings {
                             EntityFeatures.TARGET_TEMPERATURE, EntityFeatures.VOLUME_UP_DOWN, EntityFeatures.SEEK,
                             EntityFeatures.POSITION)),
             // , EntityFeatures.TILT_POSITION
-            Map.entry(GroupItem.class, EnumSet.noneOf(EntityFeatures.class)),
+            // TODO solution for mediabrowser?
+            Map.entry(GroupItem.class,
+                    EnumSet.of(EntityFeatures.BROWSE_MEDIA, EntityFeatures.PLAY_MEDIA, EntityFeatures.SEARCH_MEDIA)),
             Map.entry(ImageItem.class, EnumSet.of(EntityFeatures.MEDIA_IMAGE_URL)),
             Map.entry(LocationItem.class, EnumSet.noneOf(EntityFeatures.class)),
             Map.entry(NumberItem.class,
                     EnumSet.of(EntityFeatures.COLOR_TEMPERATURE, EntityFeatures.CURRENT_TEMPERATURE,
                             EntityFeatures.TARGET_TEMPERATURE, // EntityFeatures.TARGET_TEMPERATURE_RANGE,
                             EntityFeatures.VOLUME, EntityFeatures.MEDIA_POSITION, EntityFeatures.MEDIA_DURATION,
-                            EntityFeatures.POSITION)), // , EntityFeatures.TILT_POSITION
+                            EntityFeatures.POSITION, EntityFeatures.VALUE, EntityFeatures.TRANSITION)), // EntityFeatures.TILT_POSITION
             Map.entry(PlayerItem.class,
                     EnumSet.of(EntityFeatures.PLAY_PAUSE, EntityFeatures.PREVIOUS, EntityFeatures.NEXT,
                             EntityFeatures.FAST_FORWARD, EntityFeatures.REWIND)),
@@ -134,7 +129,10 @@ public class Mappings {
                     EntityFeatures.SELECT_SOUND_MODE, EntityFeatures.EJECT, EntityFeatures.OPEN_CLOSE,
                     EntityFeatures.AUDIO_TRACK, EntityFeatures.SUBTITLE, EntityFeatures.RECORD, EntityFeatures.SETTINGS,
                     EntityFeatures.OPEN, EntityFeatures.CLOSE, EntityFeatures.SEND_CMD, EntityFeatures.SEND_IR,
-                    EntityFeatures.LEARN_IR)),
+                    EntityFeatures.LEARN_IR, EntityFeatures.BROWSE_MEDIA, EntityFeatures.PLAY_MEDIA,
+                    EntityFeatures.SEARCH_MEDIA // TODO solution for mediabrowser?
+            /* , EntityFeatures.CLEAR_PLAYLIST, EntityFeatures.SEARCH_MEDIA_CLASSES */
+            )),
             // , EntityFeatures.POSITION, EntityFeatures.TILT,EntityFeatures.TILT_STOP, EntityFeatures.TILT_POSITION
             Map.entry(SwitchItem.class, EnumSet.of(EntityFeatures.ON_OFF, EntityFeatures.TOGGLE,
                     EntityFeatures.MUTE_TOGGLE, EntityFeatures.MUTE, EntityFeatures.UNMUTE, EntityFeatures.RECORD,
@@ -157,20 +155,21 @@ public class Mappings {
             Map.entry(EntityType.LIGHT,
                     EnumSet.of(EntityFeatures.ON_OFF, EntityFeatures.TOGGLE, EntityFeatures.DIM, EntityFeatures.COLOR,
                             EntityFeatures.COLOR_TEMPERATURE)),
-            Map.entry(EntityType.MEDIA_PLAYER,
-                    EnumSet.of(EntityFeatures.ON_OFF, EntityFeatures.TOGGLE, EntityFeatures.VOLUME,
-                            EntityFeatures.VOLUME_UP_DOWN, EntityFeatures.MUTE_TOGGLE, EntityFeatures.MUTE,
-                            EntityFeatures.UNMUTE, EntityFeatures.PLAY_PAUSE, EntityFeatures.STOP,
-                            EntityFeatures.PREVIOUS, EntityFeatures.NEXT, EntityFeatures.FAST_FORWARD,
-                            EntityFeatures.REWIND, EntityFeatures.REPEAT, EntityFeatures.SHUFFLE, EntityFeatures.SEEK,
-                            EntityFeatures.MEDIA_POSITION, EntityFeatures.MEDIA_DURATION, EntityFeatures.MEDIA_TITLE,
-                            EntityFeatures.MEDIA_ARTIST, EntityFeatures.MEDIA_ALBUM, EntityFeatures.MEDIA_IMAGE_URL,
-                            EntityFeatures.MEDIA_TYPE, EntityFeatures.DPAD, EntityFeatures.NUMPAD, EntityFeatures.HOME,
-                            EntityFeatures.MENU, EntityFeatures.CONTEXT_MENU, EntityFeatures.GUIDE, EntityFeatures.INFO,
-                            EntityFeatures.COLOR_BUTTONS, EntityFeatures.CHANNEL_SWITCHER, EntityFeatures.SELECT_SOURCE,
-                            EntityFeatures.SELECT_SOUND_MODE, EntityFeatures.EJECT, EntityFeatures.OPEN_CLOSE,
-                            EntityFeatures.AUDIO_TRACK, EntityFeatures.SUBTITLE, EntityFeatures.RECORD,
-                            EntityFeatures.SETTINGS, EntityFeatures.SEND_CMD)),
+            Map.entry(EntityType.MEDIA_PLAYER, EnumSet.of(EntityFeatures.ON_OFF, EntityFeatures.TOGGLE,
+                    EntityFeatures.VOLUME, EntityFeatures.VOLUME_UP_DOWN, EntityFeatures.MUTE_TOGGLE,
+                    EntityFeatures.MUTE, EntityFeatures.UNMUTE, EntityFeatures.PLAY_PAUSE, EntityFeatures.STOP,
+                    EntityFeatures.PREVIOUS, EntityFeatures.NEXT, EntityFeatures.FAST_FORWARD, EntityFeatures.REWIND,
+                    EntityFeatures.REPEAT, EntityFeatures.SHUFFLE, EntityFeatures.SEEK, EntityFeatures.MEDIA_POSITION,
+                    EntityFeatures.MEDIA_DURATION, EntityFeatures.MEDIA_TITLE, EntityFeatures.MEDIA_ARTIST,
+                    EntityFeatures.MEDIA_ALBUM, EntityFeatures.MEDIA_IMAGE_URL, EntityFeatures.MEDIA_TYPE,
+                    EntityFeatures.DPAD, EntityFeatures.NUMPAD, EntityFeatures.HOME, EntityFeatures.MENU,
+                    EntityFeatures.CONTEXT_MENU, EntityFeatures.GUIDE, EntityFeatures.INFO,
+                    EntityFeatures.COLOR_BUTTONS, EntityFeatures.CHANNEL_SWITCHER, EntityFeatures.SELECT_SOURCE,
+                    EntityFeatures.SELECT_SOUND_MODE, EntityFeatures.EJECT, EntityFeatures.OPEN_CLOSE,
+                    EntityFeatures.AUDIO_TRACK, EntityFeatures.SUBTITLE, EntityFeatures.RECORD, EntityFeatures.SETTINGS,
+                    EntityFeatures.SEND_CMD, EntityFeatures.BROWSE_MEDIA, EntityFeatures.PLAY_MEDIA,
+                    EntityFeatures.CLEAR_PLAYLIST, EntityFeatures.SEARCH_MEDIA, EntityFeatures.SEARCH_MEDIA_CLASSES)),
+            Map.entry(EntityType.NUMBER, EnumSet.of(EntityFeatures.VALUE, EntityFeatures.TRANSITION)),
             Map.entry(EntityType.REMOTE, EnumSet.of(EntityFeatures.ON_OFF, EntityFeatures.TOGGLE, EntityFeatures.DIM,
                     EntityFeatures.PLAY_PAUSE, EntityFeatures.PREVIOUS, EntityFeatures.NEXT,
                     EntityFeatures.FAST_FORWARD, EntityFeatures.REWIND, EntityFeatures.VOLUME,
@@ -184,8 +183,13 @@ public class Mappings {
             // , EntityFeatures.TILT,EntityFeatures.TILT_STOP
             // Map.entry(EntityType.REMOTE,EnumSet.of(EntityFeatures.ON_OFF, EntityFeatures.TOGGLE,
             // EntityFeatures.SEND_CMD)),
+            Map.entry(EntityType.SELECT, EnumSet.noneOf(EntityFeatures.class)),
             Map.entry(EntityType.SENSOR, EnumSet.noneOf(EntityFeatures.class)),
             Map.entry(EntityType.SWITCH, EnumSet.of(EntityFeatures.ON_OFF, EntityFeatures.TOGGLE)),
+            Map.entry(EntityType.VOICE_ASSISTANT,
+                    EnumSet.of(EntityFeatures.TRANSCRIPTION, EntityFeatures.RESPONSE_TEXT,
+                            EntityFeatures.RESPONSE_SPEECH)),
+            Map.entry(EntityType.WEBVIEW, EnumSet.noneOf(EntityFeatures.class)),
             Map.entry(EntityType.ENTITY, EnumSet.noneOf(EntityFeatures.class)),
             Map.entry(EntityType.EMPTY, EnumSet.noneOf(EntityFeatures.class)),
             Map.entry(EntityType.OTHER, EnumSet.noneOf(EntityFeatures.class)));
@@ -193,24 +197,25 @@ public class Mappings {
     @SuppressWarnings("null")
     public static final Map<Class<?>, EnumSet<EntityType>> ITEM_TYPE_ENTITY_TYPE = Map.ofEntries(
             Map.entry(CallItem.class, EnumSet.noneOf(EntityType.class)),
-            Map.entry(ColorItem.class, EnumSet.of(EntityType.LIGHT)),
+            Map.entry(ColorItem.class, EnumSet.of(EntityType.LIGHT, EntityType.NUMBER)),
             Map.entry(ContactItem.class, EnumSet.of(EntityType.SENSOR)),
             Map.entry(DateTimeItem.class, EnumSet.of(EntityType.MEDIA_PLAYER, EntityType.SENSOR)),
             Map.entry(DimmerItem.class,
-                    EnumSet.of(EntityType.COVER, EntityType.LIGHT, EntityType.MEDIA_PLAYER, EntityType.SWITCH)),
+                    EnumSet.of(EntityType.COVER, EntityType.LIGHT, EntityType.MEDIA_PLAYER, EntityType.NUMBER,
+                            EntityType.SWITCH)),
             Map.entry(GroupItem.class,
                     EnumSet.of(EntityType.BUTTON, EntityType.CLIMATE, EntityType.COVER, EntityType.LIGHT,
                             EntityType.MEDIA_PLAYER, EntityType.REMOTE, EntityType.SENSOR, EntityType.SWITCH)),
             Map.entry(ImageItem.class, EnumSet.noneOf(EntityType.class)),
             Map.entry(LocationItem.class, EnumSet.noneOf(EntityType.class)),
             Map.entry(NumberItem.class,
-                    EnumSet.of(EntityType.CLIMATE, EntityType.COVER, EntityType.MEDIA_PLAYER, EntityType.REMOTE,
-                            EntityType.SENSOR)),
+                    EnumSet.of(EntityType.CLIMATE, EntityType.COVER, EntityType.MEDIA_PLAYER, EntityType.NUMBER,
+                            EntityType.REMOTE, EntityType.SENSOR)),
             Map.entry(PlayerItem.class, EnumSet.of(EntityType.MEDIA_PLAYER, EntityType.SWITCH)),
             Map.entry(RollershutterItem.class, EnumSet.of(EntityType.COVER, EntityType.SWITCH)),
             Map.entry(StringItem.class,
                     EnumSet.of(EntityType.BUTTON, EntityType.CLIMATE, EntityType.COVER, EntityType.IR_EMITTER,
-                            EntityType.REMOTE, EntityType.SELECT, EntityType.SENSOR)),
+                            EntityType.REMOTE, EntityType.SELECT, EntityType.SENSOR, EntityType.WEBVIEW)),
             // For now StringItem minimized (if necessary to extend, also extend code in EntityFactory)
             // Map.entry(StringItem.class,
             // EnumSet.of(EntityType.BUTTON, EntityType.CLIMATE, EntityType.COVER, EntityType.IR_EMITTER,
@@ -256,9 +261,8 @@ public class Mappings {
         return !entityTypeFeatures.isEmpty();
     }
 
-    public static final Boolean contains(MetadataTypeNames metadataTypeNames, EntityFeatures feature) {
-        Optional<EnumSet<EntityFeatures>> features = Optional
-                .ofNullable(ENTITY_TYPE_DEFAULT_FEATURES.get(metadataTypeNames));
+    public static final Boolean contains(EntityType entityType, EntityFeatures feature) {
+        Optional<EnumSet<EntityFeatures>> features = Optional.ofNullable(ENTITY_TYPE_DEFAULT_FEATURES.get(entityType));
         return features.isPresent() ? features.get().contains(feature) : false;
     }
 }

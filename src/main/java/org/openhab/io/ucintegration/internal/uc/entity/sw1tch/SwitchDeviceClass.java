@@ -16,6 +16,7 @@ import java.util.Objects;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.openhab.io.ucintegration.internal.uc.entity.EnumWithDescription;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 
 /**
@@ -24,7 +25,7 @@ import org.openhab.io.ucintegration.internal.utils.Utils;
  * @author Marijn Clarijs - Initial contribution
  */
 @NonNullByDefault
-public enum SwitchDeviceClass {
+public enum SwitchDeviceClass implements EnumWithDescription {
     SWITCH("switch", "Switchable power outlet"),
     OUTLET("outlet", "Generic switch"),
     NONE("", "Select devicetype");

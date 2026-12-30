@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Settings UC integration</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    ~{metaTag}
+
+    <link rel="apple-touch-icon" href="/res/icons/apple-touch-icon.png" type="image/png" sizes="180x180" crossorigin="use-credentials">
+    ~{<link rel="icon" href="/res/icons/favicon.svg" type="image/svg+xml" sizes="any" crossorigin="use-credentials">}
+    <link rel="icon" href="/res/icons/128x128.png" type="image/png" sizes="128x128" crossorigin="use-credentials">
+
+    <link rel="stylesheet" id="csstheme" href="/uc/settings/css/colors-dark.css">
+    <link rel="stylesheet" href="/uc/settings/css/remote.css">
+    <link rel="stylesheet" href="/uc/settings/css/remote-controls.css">
+    <link rel="stylesheet" href="/uc/settings/css/remote-framework-icons.css">
+    <script src="/uc/settings/scripts/remote_actions.js"></script>
+    <script src="/uc/settings/scripts/controls.js"></script>
+    <script src="/uc/settings/scripts/remote_interface.js"></script>
+    <script src="/uc/settings/scripts/main.js"></script>
+
+</head>
+<body onload="~{showmessageaction}">
+    <div id="popup" class="popupitemselection hidden"></div>
+    <div class="layout">
+        <div class="header">
+            <div class="headertitle">openHAB configurator</div>
+        </div>
+        <div class="messages">
+            <div id=message class="message"></div>
+        </div>
+        <div id=items class="items">

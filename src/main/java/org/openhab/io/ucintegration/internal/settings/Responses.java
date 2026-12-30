@@ -31,7 +31,6 @@ import org.openhab.io.ucintegration.internal.mapping.MappingRegistry;
 import org.openhab.io.ucintegration.internal.mapping.Mappings;
 import org.openhab.io.ucintegration.internal.openhab.item.ItemFunctions;
 import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataParameterNames;
-import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataTypeNames;
 import org.openhab.io.ucintegration.internal.settings.controls.ListView;
 import org.openhab.io.ucintegration.internal.settings.controls.TreeView;
 import org.openhab.io.ucintegration.internal.settings.page.Builder;
@@ -102,22 +101,46 @@ public class Responses {
         return Builder.clearTags(page);
     }
 
+    public static String getRemoteSetupPage(String itemId) {
+        Map<String, String> properties = new HashMap<>();
+
+        String page = Builder.buildPagePart(Templates.REMOTE_HEADER, properties);
+        if (itemId.isEmpty()) {
+            // show entitylist
+            page += Builder.fillAttributes(Builder.fillSections(Builder.getTemplate(Templates.REMOTE_BODY_ENTITY_LIST)),
+                    properties);
+        } else {
+            // Hide on webviews:
+            properties.put(Templates.Visible.ENTITY, Templates.Values.HIDDEN);
+            properties.put(Templates.Tags.BUTTON_LINK, Templates.Values.HIDDEN);
+
+            // show metadata of entity
+            properties.put(Templates.Sections.METADATA, getMetadataPart(itemId, properties));
+
+            page += Builder.buildPagePart(Templates.REMOTE_BODY_METADATA, properties);
+        }
+        page += Builder.getTemplate(Templates.REMOTE_FOOTER);
+        return Builder.clearTags(page);
+    }
+
     public static String getMetadataPart(String itemId) {
+        return getMetadataPart(itemId, new HashMap<String, String>());
+    }
+
+    public static String getMetadataPart(String itemId, Map<String, String> properties) {
         if (itemId.isEmpty()) {
             LOGGER.warn("Item id is empty");
             return buildErrorMessage("Not a valid item provided");
         }
-        final MappingData mappingData = Objects.requireNonNullElse(MappingRegistry.getMappingData(itemId),
-                new MappingData(itemId));
+        final MappingData mappingData = MappingRegistry.getMappingDataOrNew(itemId);
 
         if (!mappingData.hasMetadata()) {
             // no metadata, build clean empty page
             return buildMetadataPartNew(itemId);
         }
 
-        Map<String, String> properties = new HashMap<>();
         if (mappingData.mappedMetadata().isEntity()) {
-            properties = Settings.getPropertiesItemIsEntity(mappingData);
+            properties.putAll(Settings.getPropertiesItemIsEntity(mappingData));
             properties.put(Templates.Tags.METADATA_TITLE, Templates.Titles.ENTITY);
             properties.put(Templates.Tags.ENTITY_STATE, mappingData.mappedEntity().getState());
             properties.put(Templates.Tags.METADATA_CONFIG_TYPE, Templates.Values.ENTITY);
@@ -125,7 +148,7 @@ public class Responses {
             properties.put(Templates.Visible.CONFIG_TYPE_GROUP, Templates.Values.HIDDEN);
 
         } else if (mappingData.mappedMetadata().isGroup()) {
-            properties = Settings.getPropertiesItemIsGroup(mappingData);
+            properties.putAll(Settings.getPropertiesItemIsGroup(mappingData));
             properties.put(Templates.Tags.METADATA_TITLE, Templates.Titles.ENTITY);
             properties.put(Templates.Tags.ENTITY_STATE, mappingData.mappedEntity().getState());
             properties.put(Templates.Tags.METADATA_CONFIG_TYPE, Templates.Values.GROUP);
@@ -133,7 +156,7 @@ public class Responses {
             properties.put(Templates.Visible.CONFIG_TYPE_ENTITY, Templates.Values.HIDDEN);
 
         } else if (mappingData.mappedMetadata().isMember()) {
-            properties = Settings.getPropertiesItemIsMember(mappingData);
+            properties.putAll(Settings.getPropertiesItemIsMember(mappingData));
             properties.put(Templates.Tags.METADATA_TITLE, Templates.Titles.ITEM);
             properties.put(Templates.Visible.ENTITY_STATE, Templates.Values.HIDDEN);
             properties.put(Templates.Tags.METADATA_CONFIG_TYPE, Templates.Values.MEMBER);
@@ -141,7 +164,7 @@ public class Responses {
                 properties.put(Templates.Visible.CONFIG_TYPE_GROUP, Templates.Values.HIDDEN);
             }
         } else if (mappingData.mappedMetadata().isExcluded()) {
-            properties = Settings.getPropertiesItemIsExcluded(mappingData);
+            properties.putAll(Settings.getPropertiesItemIsExcluded(mappingData));
             properties.put(Templates.Tags.METADATA_TITLE, Templates.Titles.ITEM);
             properties.put(Templates.Visible.ENTITY_STATE, Templates.Values.HIDDEN);
             properties.put(Templates.Tags.METADATA_CONFIG_TYPE, Templates.Values.EXCLUDE);
@@ -181,15 +204,13 @@ public class Responses {
         } else {
             entityType = ItemFunctions.discoverEntityType(item);
         }
-        final MetadataTypeNames metadataType = Objects.requireNonNullElse(Mappings.TYPE.get(entityType),
-                MetadataTypeNames.NONE);
 
         Metadata metadata;
         if (configtype.equals(CONFIGTYPE_ENTITY)) {
-            metadata = new Metadata(new MetadataKey(ConfigStore.getNamespace(), itemId), metadataType.toString(), null);
+            metadata = new Metadata(new MetadataKey(ConfigStore.getNamespace(), itemId), entityType.toString(), null);
         } else {
             Map<String, Object> configValues = new HashMap<>();
-            configValues.put(MetadataParameterNames.ConfigKeys.TYPE, metadataType);
+            configValues.put(MetadataParameterNames.ConfigKeys.TYPE, entityType);
             metadata = new Metadata(new MetadataKey(ConfigStore.getNamespace(), itemId), configtype, configValues);
         }
 

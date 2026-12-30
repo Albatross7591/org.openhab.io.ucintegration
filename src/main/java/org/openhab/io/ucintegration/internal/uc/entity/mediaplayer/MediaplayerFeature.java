@@ -63,5 +63,11 @@ public class MediaplayerFeature {
     public static final EntityFeatures RECORD = EntityFeatures.RECORD;
     public static final EntityFeatures SETTINGS = EntityFeatures.SETTINGS;
     public static final EntityFeatures SEND_CMD = EntityFeatures.SEND_CMD;
+    public static final EntityFeatures PLAY_MEDIA = EntityFeatures.PLAY_MEDIA;
+    public static final EntityFeatures PLAY_MEDIA_ACTION = EntityFeatures.PLAY_MEDIA_ACTION;
+    public static final EntityFeatures CLEAR_PLAYLIST = EntityFeatures.CLEAR_PLAYLIST;
+    public static final EntityFeatures BROWSE_MEDIA = EntityFeatures.BROWSE_MEDIA;
+    public static final EntityFeatures SEARCH_MEDIA = EntityFeatures.SEARCH_MEDIA;
+    public static final EntityFeatures SEARCH_MEDIA_CLASSES = EntityFeatures.SEARCH_MEDIA_CLASSES;
     public static final EntityFeatures NONE = EntityFeatures.NONE;
 }

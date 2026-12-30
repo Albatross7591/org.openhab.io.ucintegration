@@ -13,8 +13,6 @@
 package org.openhab.io.ucintegration.internal.uc.entity.select;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -39,6 +37,8 @@ import org.openhab.io.ucintegration.internal.utils.Utils;
 public class Select extends Entity {
     @Exclude
     private List<String> optionList = new ArrayList<>();
+    @Exclude
+    private List<String> optionSelectedList = new ArrayList<>();
 
     public Select() {
         entityType = EntityType.SELECT;
@@ -51,79 +51,91 @@ public class Select extends Entity {
         name.putAll(Utils.setLanguageText(Objects.requireNonNullElse(item.getLabel(), item.getName())));
     }
 
+    private Select(Item item, List<String> optionList) {
+        this(item, optionList, List.of());
+    }
+
+    private Select(Item item, List<String> optionList, List<String> selectedList) {
+        this(item);
+        this.optionList = new ArrayList<String>(optionList);
+        this.optionList.sort(Comparator.naturalOrder());
+
+        this.optionSelectedList = new ArrayList<String>(optionList);
+        if (!selectedList.isEmpty()) {
+            this.optionSelectedList.retainAll(selectedList);
+        }
+        this.optionSelectedList.sort(Comparator.naturalOrder());
+    }
+
     public Select(GroupItem item) {
         this((Item) item);
     }
 
-    public Select(GroupItem item, Collection<String> list) {
-        this(item, list, true);
+    public Select(GroupItem item, List<String> optionList) {
+        this((Item) item, optionList);
     }
 
-    public Select(GroupItem item, Collection<String> list, Boolean sorted) {
-        this((Item) item);
-        optionList = new ArrayList<String>(list);
-        if (sorted) {
-            optionList.sort(Comparator.naturalOrder());
-        }
+    public Select(GroupItem item, List<String> optionList, List<String> selectedList) {
+        this((Item) item, optionList, selectedList);
     }
 
     public Select(StringItem item) {
         this((Item) item);
     }
 
-    public Select(StringItem item, String[] optionsList) {
-        this(item, optionsList, true);
+    public Select(StringItem item, List<String> optionList) {
+        this((Item) item, optionList);
     }
 
-    public Select(StringItem item, String[] optionsList, Boolean sorted) {
-        this((Item) item);
-        optionList = Arrays.asList(optionsList);
-        if (sorted) {
-            optionList.sort(Comparator.naturalOrder());
-        }
+    public Select(StringItem item, List<String> optionList, List<String> selectedList) {
+        this((Item) item, optionList, selectedList);
     }
 
     public List<String> getOptions() {
         return optionList;
     }
 
+    public List<String> getOptionsSelected() {
+        return optionSelectedList;
+    }
+
     public String getFirstOption() {
-        if (optionList.isEmpty()) {
+        if (optionSelectedList.isEmpty()) {
             return "";
         }
-        return optionList.getFirst();
+        return optionSelectedList.getFirst();
     }
 
     public String getLastOption() {
-        if (optionList.isEmpty()) {
+        if (optionSelectedList.isEmpty()) {
             return "";
         }
-        return optionList.getLast();
+        return optionSelectedList.getLast();
     }
 
     public String getPreviousOption(String currentValue, Boolean cycle) {
-        if (optionList.isEmpty()) {
+        if (optionSelectedList.isEmpty()) {
             return "";
         }
-        int currentPosition = optionList.indexOf(currentValue);
+        int currentPosition = optionSelectedList.indexOf(currentValue);
         if (currentPosition < 0 || (currentPosition == 0 && !cycle)) {
-            return optionList.getFirst();
+            return optionSelectedList.getFirst();
         } else if (currentPosition == 0 && cycle) {
-            return optionList.getLast();
+            return optionSelectedList.getLast();
         }
-        return optionList.get(currentPosition - 1);
+        return optionSelectedList.get(currentPosition - 1);
     }
 
     public String getNextOption(String currentValue, Boolean cycle) {
-        if (optionList.isEmpty()) {
+        if (optionSelectedList.isEmpty()) {
             return "";
         }
-        int currentPosition = optionList.indexOf(currentValue);
-        if (currentPosition < 0 || (currentPosition + 1 == optionList.size() && !cycle)) {
-            return optionList.getLast();
-        } else if (currentPosition + 1 == optionList.size() && cycle) {
-            return optionList.getFirst();
+        int currentPosition = optionSelectedList.indexOf(currentValue);
+        if (currentPosition < 0 || (currentPosition + 1 == optionSelectedList.size() && !cycle)) {
+            return optionSelectedList.getLast();
+        } else if (currentPosition + 1 == optionSelectedList.size() && cycle) {
+            return optionSelectedList.getFirst();
         }
-        return optionList.get(currentPosition + 1);
+        return optionSelectedList.get(currentPosition + 1);
     }
 }

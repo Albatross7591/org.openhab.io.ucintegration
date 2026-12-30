@@ -27,7 +27,7 @@ import org.openhab.io.ucintegration.internal.utils.Utils;
  * @author Marijn Clarijs - Initial contribution
  */
 @NonNullByDefault
-public enum EntityFeatures {
+public enum EntityFeatures implements EnumWithDescription {
     ON_OFF("on_off", "On / Off"),
     TOGGLE("toggle", "On / Off toggle"),
     DIM("dim", "Dim light"),
@@ -78,6 +78,12 @@ public enum EntityFeatures {
     SUBTITLE("subtitle", "Subtitle"),
     RECORD("record", "Record"),
     SETTINGS("settings", "Settings"),
+    PLAY_MEDIA("play_media", "Play media"),
+    PLAY_MEDIA_ACTION("play_media_action", "Supports the play_media action parameter to either play or enqueue"),
+    CLEAR_PLAYLIST("clear_playlist", "Clear playlist"),
+    BROWSE_MEDIA("browse_media", "Browse media"),
+    SEARCH_MEDIA("search_media", "Search media"),
+    SEARCH_MEDIA_CLASSES("search_media_classes", "Provides a list of media classes as filter for searches"),
     OPEN("open", "Open"),
     CLOSE("close", "Close"),
     POSITION("position", "Position"),
@@ -90,6 +96,10 @@ public enum EntityFeatures {
     TRANSCRIPTION("transcription", "Speech to text response of the transcribed voice command"),
     RESPONSE_TEXT("response_text", "Textual response of the performed action"),
     RESPONSE_SPEECH("response_speech", "Voice response of the performed action"),
+    VALUE("value", "Value"),
+    TRANSITION("transition",
+            "The device supports a transition time to reach a new value: duration parameter of the set_value command"),
+
     NONE("", "");
 
     private final String text;

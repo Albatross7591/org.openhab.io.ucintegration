@@ -33,7 +33,10 @@ import com.google.gson.stream.JsonWriter;
  * Gson Custom LowercaseEnumTypeAdapterFactory with to support for Annotation SerializedName
  * code copied from
  * https://hanru-yeh.medium.com/custom-typeadapterfactory-for-enum-ignores-annotation-serializedname-3a3be550b6a8
- *
+ * 
+ * Added support for Annotation UppercaseEnum for Uppercase Enums
+ * Added support for Annotation FixedcaseEnum for Fixedcase Enums
+ * 
  * @author Marijn Clarijs - Initial contribution
  */
 // @NonNullByDefault // (generate errors ?):
@@ -75,6 +78,7 @@ public class LowercaseEnumTypeAdapterFactoryExt implements TypeAdapterFactory {
                     String name = constant.name();
                     SerializedName serializedName;
                     Boolean isUppercaseEnum;
+                    Boolean isFixedcaseEnum;
                     try {
                         serializedName = classOfT.getField(name).getAnnotation(SerializedName.class);
                     } catch (NoSuchFieldException e) {
@@ -85,8 +89,15 @@ public class LowercaseEnumTypeAdapterFactoryExt implements TypeAdapterFactory {
                     } catch (NoSuchFieldException e) {
                         isUppercaseEnum = false;
                     }
+                    try {
+                        isFixedcaseEnum = classOfT.getField(name).isAnnotationPresent(FixedcaseEnum.class);
+                    } catch (NoSuchFieldException e) {
+                        isFixedcaseEnum = false;
+                    }
                     if (isUppercaseEnum) {
                         name = toUppercase(constant);
+                    } else if (isFixedcaseEnum) {
+                        name = constant.toString();
                     } else if (Objects.isNull(serializedName)) {
                         name = toLowercase(constant);
                     } else {
@@ -96,7 +107,7 @@ public class LowercaseEnumTypeAdapterFactoryExt implements TypeAdapterFactory {
                         }
                     }
                     nameToConstant.put(name.toLowerCase(), constant); // always use lowercase lookup (also for
-                                                                      // UppercaseEnum)
+                                                                      // UppercaseEnum and FixedcaseEnum)
                     constantToName.put(constant, name);
                 }
             }

@@ -39,6 +39,8 @@ public class ChannelTypesUid {
             "spotify:currentlyPlayedAlbumName", "squeezebox:album", "squeezebox:artist", "squeezebox:control",
             "squeezebox:currentPlayingTime", "squeezebox:duration", "squeezebox:next", "squeezebox:playPause",
             "squeezebox:prev", "squeezebox:stop", "squeezebox:title", "squeezebox:volume", "harmonyhub:player");
+    public static final Set<String> NUMBER = Set.of("");
+    public static final Set<String> REMOTE = Set.of("");
     public static final Set<String> SELECT = Set.of("hue:alert", "hue:alert-v2", "hue:effect-v2", "hue:scene",
             "heos:shuffleMode", "heos:repeatMode", "system.electric-voltage", "system.low-battery", "system.motion",
             "system.wind-direction", "system.wind-speed", "hue:flag", "hue:illuminance", "hue:light_level",
@@ -51,4 +53,5 @@ public class ChannelTypesUid {
     public static final Set<String> SWITCH = Set.of("system.mute", "system:power", "hue:advanced-power", "http:switch",
             "spotify:trackRepeat", "mqtt:switch", "deconz:button", "squeezebox:currentPlaylistShuffle",
             "squeezebox:currentPlaylistRepeat", "squeezebox:mute", "squeezebox:power");
+    public static final Set<String> VOICE_ASSISTANT = Set.of("");
 }

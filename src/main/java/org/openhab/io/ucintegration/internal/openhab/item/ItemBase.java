@@ -13,6 +13,7 @@
 package org.openhab.io.ucintegration.internal.openhab.item;
 
 import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.VOICE_ASSISTANT_TYPE;
+import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.WEBVIEW_TYPE;
 
 import java.util.List;
 
@@ -25,6 +26,7 @@ import org.openhab.core.types.RefreshType;
 import org.openhab.core.types.State;
 import org.openhab.core.types.UnDefType;
 import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistant;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.Webview;
 
 /**
  * ItemBase is an empty GenericItem class to avoid Null testing / error
@@ -50,6 +52,11 @@ public class ItemBase extends GenericItem {
 
     public ItemBase(VoiceAssistant voiceAssistant) {
         super(VOICE_ASSISTANT_TYPE, voiceAssistant.entityId);
+        state = OnOffType.ON;
+    }
+
+    public ItemBase(Webview webview) {
+        super(WEBVIEW_TYPE, webview.entityId);
         state = OnOffType.ON;
     }
 

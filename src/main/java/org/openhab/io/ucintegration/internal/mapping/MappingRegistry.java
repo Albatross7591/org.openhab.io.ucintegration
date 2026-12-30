@@ -12,6 +12,8 @@
  */
 package org.openhab.io.ucintegration.internal.mapping;
 
+import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstants.WEBVIEW_ID;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -30,6 +32,7 @@ import org.openhab.io.ucintegration.internal.openhab.metadata.MetadataFunctions;
 import org.openhab.io.ucintegration.internal.openhab.voice.VoiceFunctions;
 import org.openhab.io.ucintegration.internal.uc.entity.Entity;
 import org.openhab.io.ucintegration.internal.uc.entity.voiceassistant.VoiceAssistant;
+import org.openhab.io.ucintegration.internal.uc.entity.webview.Webview;
 import org.openhab.io.ucintegration.internal.uc.message.dto.EntityState;
 import org.openhab.io.ucintegration.internal.utils.Utils;
 import org.slf4j.Logger;
@@ -47,6 +50,11 @@ public class MappingRegistry {
 
     public static void build() {
         mappings.clear();
+
+        // define setup webview
+        final MappingData mappingDataWebview = new MappingData(new Webview(WEBVIEW_ID));
+        mappings.put(mappingDataWebview.getId(), mappingDataWebview);
+        updateEntityState(mappingDataWebview);
 
         // if voice STT(s) are installed, add a Voice Assistant entity
         final Optional<VoiceAssistant> voiceAssistant = Optional.ofNullable(VoiceFunctions.getVoiceAssistant());
@@ -99,6 +107,12 @@ public class MappingRegistry {
 
     public static Collection<Entity> getEntities() {
         return mappings.values().stream().map(m -> m.mappedEntity().getEntity()).collect(Collectors.toSet());
+    }
+
+    public static Collection<Entity> getEntitiesWithAttributes() {
+        Collection<Entity> result = getEntities();
+        result.forEach(e -> e.attributes = MappingAttributes.getEntityAttributes(e));
+        return result;
     }
 
     public static Collection<Entity> getEntitiesByEntityType(Optional<String> entityType) {
@@ -162,6 +176,14 @@ public class MappingRegistry {
 
     public static @Nullable MappingData getMappingData(Item item) {
         return mappings.get(item.getName());
+    }
+
+    public static MappingData getMappingDataOrNew(String id) {
+        return mappings.getOrDefault(id, new MappingData(id));
+    }
+
+    public static MappingData getMappingDataOrNew(Metadata metadata) {
+        return mappings.getOrDefault(metadata.getUID().getItemName(), new MappingData(metadata));
     }
 
     public static Boolean contains(String id) {

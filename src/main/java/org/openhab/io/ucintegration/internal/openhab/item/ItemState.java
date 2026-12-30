@@ -239,7 +239,10 @@ public class ItemState {
             return item.get().getStateAs(DateTimeType.class).toFullString(ZoneId.systemDefault());
         }
         if (isDecimalTypeState() && Objects.nonNull(item.get().getStateAs(DecimalType.class))) {
-            return item.get().getStateAs(DecimalType.class).toString();
+            // use mappings and other definition to convert value to text
+            return ItemFunctions.getItemStates(item.get()).getOrDefault(
+                    item.get().getStateAs(DecimalType.class).toString(),
+                    item.get().getStateAs(DecimalType.class).toString());
         }
         if (isHSBTypeTypeState() && Objects.nonNull(item.get().getStateAs(HSBType.class))) {
             return item.get().getStateAs(HSBType.class).toString();
@@ -269,7 +272,9 @@ public class ItemState {
             return item.get().getStateAs(RewindFastforwardType.class).toString();
         }
         if (isStringTypeState() && Objects.nonNull(getStateAs(StringType.class))) {
-            return getStateAs(StringType.class).toString();
+            // use mappings and other definition to convert value to text
+            return ItemFunctions.getItemStates(item.get()).getOrDefault(getStateAs(StringType.class),
+                    getStateAs(StringType.class).toString());
         }
         if (isUpDownTypeState() && Objects.nonNull(item.get().getStateAs(UpDownType.class))) {
             return item.get().getStateAs(UpDownType.class).toString();

@@ -17,6 +17,7 @@ import static org.openhab.io.ucintegration.internal.UcIntegrationServiceConstant
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -124,6 +125,14 @@ public class Utils {
         return String.join(", ", strings);
     }
 
+    public static List<String> stringToList(String values, String seperator) {
+        values.replace(String.format("%s ", seperator), seperator).replace(String.format(" %s", seperator), seperator);
+        if (values.isEmpty()) {
+            return List.of();
+        }
+        return Arrays.asList(values.split(seperator));
+    }
+
     public static String mapToString(Map<String, String[]> parameters) {
         List<String> rows = new ArrayList<>();
         for (Entry<String, String[]> row : parameters.entrySet()) {
@@ -210,5 +219,10 @@ public class Utils {
             return defaultText;
         }
         return text;
+    }
+
+    public static String removeSpecialCharacters(String str) {
+        String regex = "[^a-zA-Z0-9]";
+        return str.replaceAll(regex, "");
     }
 }
